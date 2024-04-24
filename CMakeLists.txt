@@ -209,11 +209,12 @@ set(CPACK_GENERATOR "DEB")
 		# Set package(Generator) specific characteristics
 		set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${aProj_PACKAGE_MAINTAINER}")
 		# -- deps:
-		#	set(APT_PACKAGE_DEPLIST
+		set(APT_PACKAGE_DEPLIST
 		#	"libeigen3-dev (>= ${EigenVersion}) \
-		#	"
-		#	)
-		# set(CPACK_DEBIAN_PACKAGE_DEPENDS ${APT_PACKAGE_DEPLIST})
+			"engabra (>= 0.2.0) \
+			"
+			)
+		set(CPACK_DEBIAN_PACKAGE_DEPENDS ${APT_PACKAGE_DEPLIST})
 
 
 	# Must be included after the package variables are set
