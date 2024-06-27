@@ -49,10 +49,11 @@ namespace
 		// [DoxyExample01]
 
 		// TODO replace this with real test code
-		constexpr bool successful{ true };
-		if (! successful)
+		std::string const fname(__FILE__);
+		bool const isTemplate{ (std::string::npos != fname.find("/_.cpp")) };
+		if (! isTemplate)
 		{
-			oss << "Failure of test0 test\n";
+			oss << "Failure to implement real test\n";
 		}
 	}
 
