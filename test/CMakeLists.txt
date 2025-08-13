@@ -32,6 +32,8 @@ set(unitTests
 	test_func # functions for manipulating transformations
 	test_type # 3D rigid body transformation
 
+	test_align # Functions to align one body's attitude with that of another
+
 	)
 
 foreach(aUnitTest ${unitTests}) # loop over all tests
