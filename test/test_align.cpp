@@ -28,32 +28,234 @@
 */
 
 
-#include "_.hpp" // template for header files
+#include "align.hpp"
 
-#include "Rigibra.hpp"
+#include <Engabra>
+#include <Rigibra>
 
+#include <limits>
 #include <iostream>
 #include <sstream>
 
 
+namespace test
+{
+	inline
+	bool
+	nearlySameAttitude
+		( rigibra::Attitude const & att1wR
+		, rigibra::Attitude const & att2wR
+		, double const & tol
+		)
+	{
+		bool same{ false };
+		using namespace rigibra;
+		using namespace engabra;
+		double const maxErr
+			{ std::max<double>
+				({ g3::magnitude(att1wR(g3::e1) - att2wR(g3::e1))
+				 , g3::magnitude(att1wR(g3::e2) - att2wR(g3::e2))
+				 , g3::magnitude(att1wR(g3::e3) - att2wR(g3::e3))
+				})
+			};
+		same = (maxErr < tol);
+		/*
+		using engabra::g3::io::enote;
+		std::cout << "maxErr: " << enote(maxErr) << '\n';
+		std::cout << "   tol: " << enote(tol) << '\n';
+		std::cout << "  same: " << same << '\n';
+		*/
+		return same;
+	}
+
+} // [test]
+
+
 namespace
 {
+	//! Check spinor square root computed from a mid direction
+	void
+	testSpinRoot
+		( std::ostream & oss
+		)
+	{
+		using namespace engabra;
+
+		g3::Vector const xVec{ 2., 4., -3. };
+		g3::Vector const nVec{ -4., 3., 5. };
+	//	g3::Vector const xVec{ 1., 0., 0. };
+	//	g3::Vector const nVec{ 1., 1., 0. };
+
+		g3::Vector const xDir{ g3::direction(xVec) };
+		g3::Vector const nDir{ g3::direction(nVec) };
+		g3::Vector const mDir{ g3::direction(xDir + nDir) };
+
+		// Check the basic math relationships
+
+		g3::Spinor const spinR1{ nDir * xDir };
+		g3::Spinor const spinQ1{ mDir * xDir }; // rotate x into n
+		g3::Spinor const spinQ2{ spinQ1 * spinQ1 };
+
+		double const tol{ 2. * std::numeric_limits<double>::epsilon() };
+
+		g3::Vector const gotQ1x{ (spinQ1 * xDir * reverse(spinQ1)).theVec };
+		g3::Vector const & expQ1x = nDir;
+		if (! g3::nearlyEquals(gotQ1x, expQ1x, tol))
+		{
+			oss << "Failure of x to n rotation test\n";
+			oss << "exp: " << expQ1x << '\n';
+			oss << "got: " << gotQ1x << '\n';
+		}
+
+		if (! g3::nearlyEquals(spinQ2, spinR1, tol))
+		{
+			oss << "Failure of half-spinor (square root) test\n";
+			oss << "spinQ1: " << spinQ1 << '\n';
+			oss << "spinQ2: " << spinQ2 << '\n';
+			oss << "spinR1: " << spinR1 << '\n';
+		}
+
+		// Check rigibra::align functions
+
+		g3::Spinor const & expSpinQ1 = spinQ1;
+		g3::Spinor const gotSpinQ1
+			{ rigibra::align::spinorBetweenFromInto(xDir, nDir) };
+		if (! g3::nearlyEquals(gotSpinQ1, expSpinQ1, tol))
+		{
+			oss << "Failure of align::spinorBetweenFromInto test\n";
+			oss << "exp: " << expSpinQ1 << '\n';
+			oss << "got: " << gotSpinQ1 << '\n';
+		}
+
+		// check singular case of one half turn
+		g3::Vector const expIntoX{ -xVec }; // check normalization
+		g3::Spinor const gotSpinHalf
+			{ rigibra::align::spinorBetweenFromInto(xDir, expIntoX) };
+		g3::Vector const gotIntoX
+			{ (gotSpinHalf * xVec * reverse(gotSpinHalf)).theVec };
+		if (! g3::nearlyEquals(gotIntoX, expIntoX, tol))
+		{
+			oss << "Failure of align::spinorBetweenFromInto test\n";
+			oss << "exp: " << expIntoX << '\n';
+			oss << "got: " << gotIntoX << '\n';
+			oss << "gotSpinHalf: " << gotSpinHalf << '\n';
+		}
+	}
+
+	//! Test singular cases
+	void
+	testSingularAlign
+		( std::ostream & oss
+		)
+	{
+		using namespace engabra;
+
+		g3::Vector const expFromVecA{  g3::e1 };          // x
+		g3::Vector const expIntoVecA{ -g3::e1 };          // a
+
+		g3::Vector const expFromVecB{  g3::e2 };          // y
+		g3::Vector const expIntoVecB{ -g3::e2 + g3::e1 }; // b
+
+		// result should align vectors 'A' exactly
+		using namespace rigibra;
+		align::ExactPair<g3::Vector> const exact
+			( align::From<g3::Vector>{ expFromVecA }
+			, align::Into<g3::Vector>{ expIntoVecA }
+			);
+		// result should align vectors 'B' as close as possible
+		// (e.g. alignment of the rejection of vecB from vecA)
+		align::ClosePair<g3::Vector> const close
+			( align::From<g3::Vector>{ expFromVecB }
+			, align::Into<g3::Vector>{ expIntoVecB }
+			);
+
+		Attitude const expIntoWrtFrom
+			{ PhysAngle{ g3::turnHalf * g3::e12 } };
+		Attitude const gotIntoWrtFrom
+			{ rigibra::align::attitudeBetween(exact, close) };
+
+		constexpr double tol{ 4. * std::numeric_limits<double>::epsilon() };
+		if (! test::nearlySameAttitude(gotIntoWrtFrom, expIntoWrtFrom, tol))
+		{
+			oss << "Failure of Attitude transform value test\n";
+			oss << "exp: " << expIntoWrtFrom << '\n';
+			oss << "got: " << gotIntoWrtFrom << '\n';
+		}
+	}
+
+
 	//! Examples for documentation
 	void
-	test0
+	testExampleCase
 		( std::ostream & oss
 		)
 	{
 		// [DoxyExample01]
 
+		// two frames that are arbitrarily aligned with respect to each other.
+		rigibra::Attitude const expIntoWrtFrom
+			{ rigibra::PhysAngle{ engabra::g3::BiVector{ -.2, .4, -.5 } } };
+
+		// specify the post conditions that are desired to be satisfied
+		// by the computed transformation
+		using engabra::g3::Vector;
+		// Exact relationship (pair of vector satisfies rotation)
+		Vector const expFromVecA{ 1., 0., 0. };
+		Vector const expIntoVecA{ expIntoWrtFrom(expFromVecA) };
+		// Close relationship (pair of projection satisfies rotation)
+		Vector const expFromVecB{ 0., 1., 0. };
+		Vector const expIntoVecB{ expIntoWrtFrom(expFromVecB) };
+
+		// result should align vectors 'A' exactly
+		rigibra::align::ExactPair<Vector> const exact
+			( rigibra::align::From<Vector>{ expFromVecA }
+			, rigibra::align::Into<Vector>{ expIntoVecA }
+			);
+		// result should align vectors 'B' as close as possible
+		// (e.g. alignment of the rejection of vecB from vecA)
+		rigibra::align::ClosePair<Vector> const close
+			( rigibra::align::From<Vector>{ expFromVecB }
+			, rigibra::align::Into<Vector>{ expIntoVecB }
+			);
+
+		// compute attitude transformation associated with specified conditions
+		rigibra::Attitude const gotIntoWrtFrom
+			{ rigibra::align::attitudeBetween(exact, close) };
+
+		// Vector 'A' will transform exactly I.e.
+		// Expect: gotIntoVecA == expIntoVecA (from above)
+		Vector const gotIntoVecA{ gotIntoWrtFrom(expFromVecA) };
+		// Vector 'B' will transform a closely as possible, but generally
+		// not exactly. For Vec/Vec alignment, this means the *rejection*
+		// of B from A will transform exactly. I.e.
+		// Expect: gotIntoDiffAB == expIntoDiffAB
+		Vector const expIntoDiffAB{ expIntoVecB - expIntoVecA };
+		Vector const expFromDiffAB{ expFromVecB - expFromVecA };
+		Vector const gotIntoDiffAB{ gotIntoWrtFrom(expFromDiffAB) };
+
 		// [DoxyExample01]
 
-		// TODO replace this with real test code
-		std::string const fname(__FILE__);
-		bool const isTemplate{ (std::string::npos != fname.find("/_.cpp")) };
-		if (! isTemplate)
+		constexpr double tol{ 4. * std::numeric_limits<double>::epsilon() };
+
+		if (! engabra::g3::nearlyEquals(gotIntoVecA, expIntoVecA, tol))
 		{
-			oss << "Failure to implement real test\n";
+			oss << "Failure of vecA transform alignment\n";
+			oss << "exp: " << expIntoVecA << '\n';
+			oss << "got: " << gotIntoVecA << '\n';
+		}
+
+		if (! engabra::g3::nearlyEquals(gotIntoDiffAB, expIntoDiffAB, tol))
+		{
+			oss << "Failure of DiffAB transform alignment\n";
+			oss << "exp: " << expIntoDiffAB << '\n';
+			oss << "got: " << gotIntoDiffAB << '\n';
+		}
+
+		if (! test::nearlySameAttitude(gotIntoWrtFrom, expIntoWrtFrom, tol))
+		{
+			oss << "Failure of Attitude transform value test\n";
+			oss << "exp: " << expIntoWrtFrom << '\n';
+			oss << "got: " << gotIntoWrtFrom << '\n';
 		}
 	}
 
@@ -67,7 +269,9 @@ main
 	int status{ 1 };
 	std::stringstream oss;
 
-	test0(oss);
+	testSpinRoot(oss);
+	testSingularAlign(oss);
+	testExampleCase(oss);
 
 	if (oss.str().empty()) // Only pass if no errors were encountered
 	{
