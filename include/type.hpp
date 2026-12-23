@@ -142,7 +142,7 @@ namespace rigibra
 		explicit
 		Attitude
 			()
-			: theSpinAngle{ engabra::g3::null<engabra::g3::BiVector>() }
+			: Attitude(SpinAngle{ engabra::g3::null<engabra::g3::BiVector>() })
 		{ }
 
 		//! Construct attitude of body matching this physical angle.
@@ -151,7 +151,7 @@ namespace rigibra
 		Attitude
 			( PhysAngle const & physAngle
 			)
-			: theSpinAngle{ .5 * physAngle.theBiv }
+			: Attitude(SpinAngle{ .5 * physAngle.theBiv })
 		{ }
 
 		//! Construct attitude of body physically matching TWICE this angle.
@@ -179,7 +179,7 @@ namespace rigibra
 		Attitude
 			( engabra::g3::Spinor const & spin
 			)
-			: theSpinAngle{ SpinAngle::from(spin) }
+			: Attitude(SpinAngle::from(spin))
 		{ }
 
 		//! True if this instance is not null
