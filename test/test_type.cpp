@@ -35,6 +35,7 @@
 
 #include <iostream>
 #include <sstream>
+#include <vector>
 
 
 namespace
@@ -150,6 +151,75 @@ namespace
 			oss << "Failure of got{Phys,Spin}VecX test\n";
 			oss << "gotPhysVecX: " << gotPhysVecX << '\n';
 			oss << "gotSpinVecX: " << gotSpinVecX << '\n';
+		}
+	}
+
+	//! Check principal angle computations
+	void
+	testAnglePrincipal
+		( std::ostream & oss
+		)
+	{
+		using namespace engabra::g3;
+		using namespace rigibra;
+
+		// test construction in principal angle range
+		SpinAngle const bigSpinAngle{ BiVector{ 3., 4., 5. } };
+		Attitude const bigAtt
+			(SpinAngle::principal(bigSpinAngle));
+		SpinAngle const gotSpinAngle{ bigAtt.spinAngle() };
+		double const gotMag{ magnitude(gotSpinAngle.theBiv) };
+		if (! (gotMag < piHalf))
+		{
+			using engabra::g3::io::fixed;
+			oss << "Failure of bigSpinAngle (principal angle) test\n";
+			oss << "           exp: mag < pi/2" << '\n';
+			oss << "           got: mag: " << fixed(gotMag) << '\n';
+			oss << "        bigAtt: " << bigAtt << '\n';
+			oss << "  bigSpinAngle: " << bigSpinAngle << '\n';
+			oss << "  gotSpinAngle: " << gotSpinAngle << '\n';
+		}
+
+		// check that principal angles are in closed range [-pi/2,pi/2]
+		struct ExpGotSpinAngles
+		{
+			SpinAngle const theExp{};
+			SpinAngle const theGot{};
+
+			inline
+			explicit
+			ExpGotSpinAngles
+				( BiVector const & anySpinBiv
+				, BiVector const & expSpinBiv
+				)
+				: theExp{ expSpinBiv }
+				, theGot
+					{ Attitude
+						(SpinAngle::principal(SpinAngle{ anySpinBiv } ))
+						.spinAngle()
+					}
+			{ }
+
+		}; // ExpGotSpinAngles
+
+		// construct test cases using half of physical angles.
+		BiVector const biv{ direction(BiVector{  8., -2., 4.}) };
+		std::vector<ExpGotSpinAngles> const pairExpGots
+			{ ExpGotSpinAngles(.5*(-1. *pi*e12), .5*(-1. *pi*e12))
+			, ExpGotSpinAngles(.5*( 1. *pi*e23), .5*( 1. *pi*e23))
+			, ExpGotSpinAngles(.5*( 1.2*pi*e31), .5*(- .8*pi*e31))
+			, ExpGotSpinAngles(.5*(-1.5*pi*biv), .5*(  .5*pi*biv))
+			};
+		for (ExpGotSpinAngles const & pairExpGot : pairExpGots)
+		{
+			SpinAngle const & exp = pairExpGot.theExp;
+			SpinAngle const & got = pairExpGot.theGot;
+			if (! nearlyEquals(got, exp))
+			{
+				oss << "Failure of halfNeg (principal angle) test\n";
+				oss << "exp: " << exp << '\n';
+				oss << "got: " << got << '\n';
+			}
 		}
 	}
 
@@ -280,6 +350,7 @@ main
 
 	testNullIdent(oss);
 	testAttCtor(oss);
+	testAnglePrincipal(oss);
 	testAttMethods(oss);
 	testConvention(oss);
 

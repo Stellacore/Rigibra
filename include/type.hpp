@@ -67,6 +67,33 @@ namespace rigibra
 		engabra::g3::BiVector theBiv
 			{engabra::g3::null<engabra::g3::BiVector>()};
 
+		//! PhysAngle with magnitude in closed range [0,pi].
+		inline
+		static
+		PhysAngle
+		principal
+			( PhysAngle const & inAngle
+			)
+		{
+			using namespace engabra;
+			g3::BiVector const & inBiv = inAngle.theBiv;
+			g3::BiVector outBiv{ inBiv };
+			double const inMag{ g3::magnitude(inBiv) };
+			if (g3::pi < inMag)
+			{
+				g3::BiVector const inDir{ g3::direction(inBiv) };
+				// outMag = std::atan2(std::sin(outMag), std::cos(outMag));
+				double outMag{ inMag };
+				while (g3::pi < outMag)
+				{
+					outMag -= g3::turnFull;
+				}
+				outBiv = outMag * inDir;
+			}
+
+			return PhysAngle{ outBiv };
+		}
+
 	}; // PhysAngle
 
 	/*! \brief Mathematically convenient 3D angle (size and plane of rotation).
@@ -99,6 +126,18 @@ namespace rigibra
 			)
 		{
 			return SpinAngle{ engabra::g3::logG2(spin).theBiv };
+		}
+
+		//! SpinAngle with magnitude in closed range [-pi/2, pi/2].
+		inline
+		static
+		SpinAngle
+		principal
+			( SpinAngle const & inAngle
+			)
+		{
+			PhysAngle const physAngle{ 2. * inAngle.theBiv };
+			return SpinAngle{.5 * PhysAngle::principal(physAngle).theBiv };
 		}
 
 	}; // SpinAngle
@@ -154,7 +193,19 @@ namespace rigibra
 			: Attitude(SpinAngle{ .5 * physAngle.theBiv })
 		{ }
 
-		//! Construct attitude of body physically matching TWICE this angle.
+		/*! Construct attitude of body physically matching TWICE this spinAngle.
+		 *
+		 * NOTE: The spin angle is saved exactly as is. It can represent
+		 *       rotations with arbitrarily large magnitudes (e.g. for
+		 *       use in continuous tracking of a dynamic system).
+		 *
+		 * To constuct with spin angle limited to principal range - having
+		 * spinor angle magnitude in the closed range [0,pi/2], construct
+		 * as, e.g.:
+		 * \verbatim
+		 * Attitude const att{ SpinAngle::principal(spinAngle) };
+		 * \endverbatim
+		 */
 		inline
 		explicit
 		Attitude
