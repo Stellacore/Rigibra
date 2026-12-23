@@ -535,7 +535,9 @@ namespace
 		)
 	{
 		using namespace engabra::g3;
-		ostrm << physAngle.theBiv;
+		using namespace rigibra;
+		ostrm << physAngle.theBiv
+			<< "  principal: " << PhysAngle::principal(physAngle).theBiv;
 		return ostrm;
 	}
 
@@ -548,7 +550,9 @@ namespace
 		)
 	{
 		using namespace engabra::g3;
-		ostrm << spinAngle.theBiv;
+		using namespace rigibra;
+		ostrm << spinAngle.theBiv
+			<< "  principal: " << SpinAngle::principal(spinAngle).theBiv;
 		return ostrm;
 	}
 
@@ -561,7 +565,7 @@ namespace
 		, rigibra::Attitude const & att
 		)
 	{
-		ostrm << "physAngle: " << att.physAngle().theBiv;
+		ostrm << "physAngle: " << att.physAngle();
 		return ostrm;
 	}
 
