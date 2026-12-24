@@ -119,10 +119,10 @@ namespace
 
 		g3::Spinor const & expSpinQ1 = spinQ1;
 		g3::Spinor const gotSpinQ1
-			{ rigibra::align::spinorBetweenFromInto(xDir, nDir) };
+			{ rigibra::align::spinorShortPathFromInto(xDir, nDir) };
 		if (! g3::nearlyEquals(gotSpinQ1, expSpinQ1, tol))
 		{
-			oss << "Failure of align::spinorBetweenFromInto test\n";
+			oss << "Failure of align::spinorShortPathFromInto test\n";
 			oss << "exp: " << expSpinQ1 << '\n';
 			oss << "got: " << gotSpinQ1 << '\n';
 		}
@@ -130,26 +130,27 @@ namespace
 		// check singular case of one half turn
 		g3::Vector const expIntoX{ -xVec }; // check normalization
 		g3::Spinor const gotSpinHalf
-			{ rigibra::align::spinorBetweenFromInto(xDir, expIntoX) };
+			{ rigibra::align::spinorShortPathFromInto(xDir, expIntoX) };
 		g3::Vector const gotIntoX
 			{ (gotSpinHalf * xVec * reverse(gotSpinHalf)).theVec };
 		if (! g3::nearlyEquals(gotIntoX, expIntoX, tol))
 		{
-			oss << "Failure of align::spinorBetweenFromInto test\n";
+			oss << "Failure of align::spinorShortPathFromInto test\n";
 			oss << "exp: " << expIntoX << '\n';
 			oss << "got: " << gotIntoX << '\n';
 			oss << "gotSpinHalf: " << gotSpinHalf << '\n';
 		}
 	}
 
-	//! Test singular cases
+	//! Test singular cases - half turn primary rotation
 	void
-	testSingularAlign
+	testSingularAlign1
 		( std::ostream & oss
 		)
 	{
 		using namespace engabra;
 
+		// exact pair is half turn different
 		g3::Vector const expFromVecA{  g3::e1 };          // x
 		g3::Vector const expIntoVecA{ -g3::e1 };          // a
 
@@ -177,7 +178,50 @@ namespace
 		constexpr double tol{ 4. * std::numeric_limits<double>::epsilon() };
 		if (! test::nearlySameAttitude(gotIntoWrtFrom, expIntoWrtFrom, tol))
 		{
-			oss << "Failure of Attitude transform value test\n";
+			oss << "Failure of Attitude transform value test1\n";
+			oss << "exp: " << expIntoWrtFrom << '\n';
+			oss << "got: " << gotIntoWrtFrom << '\n';
+		}
+	}
+
+	//! Test singular cases - half turn secondary rotation
+	void
+	testSingularAlign2
+		( std::ostream & oss
+		)
+	{
+		using namespace engabra;
+		using namespace rigibra;
+
+		g3::Vector const expFromVecA{ -3., 2., -5. };
+		g3::Vector const expIntoVecA{ expFromVecA };
+
+		g3::BiVector const planeDirP{ g3::e123 * g3::direction(expFromVecA) };
+		Attitude const expIntoWrtFrom{ PhysAngle{ g3::turnHalf * planeDirP } };
+
+		// close pair is half turn different
+		g3::Vector const expFromVecB{ (1./16.)*g3::Vector{ 17., -19., 13. } };
+		g3::Vector const expIntoVecB{ expIntoWrtFrom(expFromVecB) };
+
+		// result should align vectors 'A' exactly
+		align::ExactPair<g3::Vector> const exact
+			( align::From<g3::Vector>{ expFromVecA }
+			, align::Into<g3::Vector>{ expIntoVecA }
+			);
+		// result should align vectors 'B' as close as possible
+		// (e.g. alignment of the rejection of vecB from vecA)
+		align::ClosePair<g3::Vector> const close
+			( align::From<g3::Vector>{ expFromVecB }
+			, align::Into<g3::Vector>{ expIntoVecB }
+			);
+
+		Attitude const gotIntoWrtFrom
+			{ rigibra::align::attitudeBetween(exact, close) };
+
+		constexpr double tol{ 4. * std::numeric_limits<double>::epsilon() };
+		if (! test::nearlySameAttitude(gotIntoWrtFrom, expIntoWrtFrom, tol))
+		{
+			oss << "Failure of Attitude transform value test2\n";
 			oss << "exp: " << expIntoWrtFrom << '\n';
 			oss << "got: " << gotIntoWrtFrom << '\n';
 		}
@@ -259,6 +303,98 @@ namespace
 		}
 	}
 
+	//! Examples for documentation
+	void
+	testDualFunctions
+		( std::ostream & oss
+		)
+	{
+
+		using namespace engabra;
+		using namespace rigibra::align;
+
+		// generate a pseudo-random alignments
+		rigibra::Attitude const expAtt
+			(rigibra::PhysAngle{ g3::BiVector{ -.4, .3, -2. } });
+
+		g3::Vector const xVec{  1.,  0.,  0. };
+		g3::Vector const aVec{  expAtt(xVec) };
+
+		g3::Vector const yVec{  1.,  .5,  0. };
+		g3::Vector const bVec{  expAtt(yVec + g3::e2) };
+
+		// generate a pseudo-random directions - initially as vectors
+		ExactPair<g3::Vector> const exactVecPair
+			{ From<g3::Vector>{ xVec }
+			, Into<g3::Vector>{ aVec }
+			};
+		ClosePair<g3::Vector> const closeVecPair
+			{ From<g3::Vector>{ yVec }
+			, Into<g3::Vector>{ bVec }
+			};
+
+		// use dual transforms to convert between representations
+		ExactPair<g3::BiVector> const exactBivPair
+			( From<g3::BiVector>{ g3::dual(exactVecPair.fromDir()) }
+			, Into<g3::BiVector>{ g3::dual(exactVecPair.intoDir()) }
+			);
+		ClosePair<g3::BiVector> const closeBivPair
+			( From<g3::BiVector>{ g3::dual(closeVecPair.fromDir()) }
+			, Into<g3::BiVector>{ g3::dual(closeVecPair.intoDir()) }
+			);
+
+		/*
+		std::cout << '\n';
+		std::cout << "exactFrom: " << exactVecPair.fromDir() << '\n';
+		std::cout << "exactInto: " << exactVecPair.intoDir() << '\n';
+		std::cout << "  attInto: " << expAtt(exactVecPair.fromDir()) << '\n';
+		std::cout << "closeFrom: " << closeVecPair.fromDir() << '\n';
+		std::cout << "closeInto: " << closeVecPair.intoDir() << '\n';
+		std::cout << "  attInto: " << expAtt(closeVecPair.fromDir()) << '\n';
+		*/
+
+		// get alignment attitude for each representation
+		rigibra::Attitude const gotAttVecVec
+			{ attitudeBetween(exactVecPair, closeVecPair) };
+		rigibra::Attitude const gotAttBivVec
+			{ attitudeBetween(exactBivPair, closeVecPair) };
+		rigibra::Attitude const gotAttVecBiv
+			{ attitudeBetween(exactVecPair, closeBivPair) };
+		rigibra::Attitude const gotAttBivBiv
+			{ attitudeBetween(exactBivPair, closeBivPair) };
+
+		// compare each alignment result with original
+		constexpr double tol{ 4. * std::numeric_limits<double>::epsilon() };
+
+		if (! test::nearlySameAttitude(gotAttVecVec, expAtt, tol))
+		{
+			oss << "Failure of Dual VecVec test\n";
+			oss << "exp: " << expAtt << '\n';
+			oss << "got: " << gotAttVecVec << '\n';
+		}
+
+		if (! test::nearlySameAttitude(gotAttBivVec, expAtt, tol))
+		{
+			oss << "Failure of Dual BivVec test\n";
+			oss << "exp: " << expAtt << '\n';
+			oss << "got: " << gotAttBivVec << '\n';
+		}
+
+		if (! test::nearlySameAttitude(gotAttVecBiv, expAtt, tol))
+		{
+			oss << "Failure of Dual VecBiv test\n";
+			oss << "exp: " << expAtt << '\n';
+			oss << "got: " << gotAttVecBiv << '\n';
+		}
+
+		if (! test::nearlySameAttitude(gotAttBivBiv, expAtt, tol))
+		{
+			oss << "Failure of Dual BivBiv test\n";
+			oss << "exp: " << expAtt << '\n';
+			oss << "got: " << gotAttBivBiv << '\n';
+		}
+	}
+
 }
 
 //! Check behavior of NS
@@ -270,8 +406,10 @@ main
 	std::stringstream oss;
 
 	testSpinRoot(oss);
-	testSingularAlign(oss);
+	testSingularAlign1(oss);
+	testSingularAlign2(oss);
 	testExampleCase(oss);
+	testDualFunctions(oss);
 
 	if (oss.str().empty()) // Only pass if no errors were encountered
 	{

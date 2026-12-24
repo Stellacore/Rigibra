@@ -34,6 +34,7 @@ Example:
 */
 
 
+#include <alignType.hpp>
 #include <type.hpp>
 
 #include <Engabra>
@@ -44,7 +45,7 @@ Example:
 namespace rigibra
 {
 
-/*! Namespace for computing and manipulating coordinate frame mutual alignments.
+/*! \brief Namespace working with coordinate frame mutual alignments.
  *
  * The rigibra::align namespace provides functions that compute the alignment
  * between two assumed coordinate frames as Attitude and Transformation 
@@ -64,11 +65,11 @@ namespace rigibra
  * Alignment operations work with directed engabra::g3 entities, specifically
  * with engabra::g3::Vector and engabra::g3::BiVector instances.  There are
  * simple template structures that hold one of these entitites attached to
- * a specific interpretation. The from<VecBivType> and into<VecBivType>
+ * a specific interpretation. The from<DirType> and into<DirType>
  * structures attach a "domain" or a "range" interpretation, respectively,
  * to the data item with which they are constructed.
  *
- * The exactPair<VecBivType> and closePair<VecBivType> structures associate
+ * The exactPair<DirType> and closePair<DirType> structures associate
  * an interpretation to pairs of "from" and "into" instances. The exactPair
  * structure specifies a from and into entity which a computed transformation
  * will make correspond exctly with each other. The computed transformation
@@ -79,94 +80,7 @@ namespace rigibra
  */
 namespace align
 {
-	//! An element value to be as close as possible after alignment.
-	template <typename VecBivType>
-	struct From
-	{
-		VecBivType const theItem{};
-
-	}; // From
-
-	//! An element value to be as close as possible after alignment.
-	template <typename VecBivType>
-	struct Into
-	{
-		VecBivType const theItem{};
-
-	}; // Into
-
-	//! An element value that will be *exactly* coincident after alignment.
-	template <typename VecBivType>
-	struct ExactPair
-	{
-		From<VecBivType> const theFrom{};
-		Into<VecBivType> const theInto{};
-
-		inline
-		explicit
-		ExactPair
-			( From<VecBivType> const & from
-			, Into<VecBivType> const & into
-			)
-			: theFrom{ from }
-			, theInto{ into }
-		{ }
-
-		inline
-		explicit
-		ExactPair
-			( Into<VecBivType> const & into
-			, From<VecBivType> const & from
-			)
-			: theFrom{ from }
-			, theInto{ into }
-		{ }
-
-	}; // ExactPair
-
-	//! An element value to be as close as possible after alignment.
-	template <typename VecBivType>
-	struct ClosePair
-	{
-		From<VecBivType> const theFrom{};
-		Into<VecBivType> const theInto{};
-
-		inline
-		explicit
-		ClosePair
-			( From<VecBivType> const & from
-			, Into<VecBivType> const & into
-			)
-			: theFrom{ from }
-			, theInto{ into }
-		{ }
-
-		inline
-		explicit
-		ClosePair
-			( Into<VecBivType> const & into
-			, From<VecBivType> const & from
-			)
-			: theFrom{ from }
-			, theInto{ into }
-		{ }
-
-	}; // ClosePair
-
-
-	//! Attitude that matches exactPair exactly and closePair as best possible.
-	template <typename VecBivType>
-	inline
-	Attitude
-	attitudeBetween
-		( ExactPair<VecBivType> const & // exactPair
-		, ClosePair<VecBivType> const & // closePair
-		)
-	{
-		return null<Attitude>(); // override with template specializations
-	}
-
-	//! Index of component in vec that has smallest absolute value
+	//! Index for component of vec that has smallest absolute value
 	inline
 	std::size_t
 	ndxOfSmallestMag
@@ -190,9 +104,67 @@ namespace align
 		return ndx;
 	}
 
+	/*! \brief Spinor with rotation spinPlane best aligning of zVec into tVec
+	 *
+	 * Result is computed as follows:
+	 * \arg Project zVec into the spinPlane
+	 * \arg Project tVec into the spinPlane
+	 * \arg Compute spinor with rotation in spinPlane that aligns zVec's
+	 * Projection with tVec's projection.
+	 */
 	inline
 	engabra::g3::Spinor
-	spinorBetweenFromInto
+	spinorInPlaneFromInto
+		( engabra::g3::BiVector const & spinPlane
+		, engabra::g3::Vector const & zVec
+		, engabra::g3::Vector const & tVec
+		)
+	{
+		using namespace engabra;
+		g3::Spinor spinP{ g3::null<g3::Spinor>() };
+
+		// project zVec and tVec into spinPlane (each with a quarter
+		// turn rotation), then normalized to unitary direction vectors
+		g3::Vector const zDir{ g3::direction(g3::dotVec(zVec, spinPlane)) };
+		g3::Vector const tDir{ g3::direction(g3::dotVec(tVec, spinPlane)) };
+
+		// check for singular condition (zVec,tVec projections anti-parallel)
+		double const ztDot{ g3::dotDub(zDir, tDir) };
+		double const halfMag{ 1. + ztDot };
+		constexpr double tol{ std::numeric_limits<double>::epsilon() };
+
+		// compute mid direction vector
+		g3::Vector mVec{};
+		if (halfMag < tol) // anti-parallel
+		{
+			// set mid vector orthogonal to zDir in the spinPlane
+			mVec = (spinPlane * zDir).theVec;
+			// spinP = g3::piHalf * g3::direction(spinPlane);
+		}
+		else // general case
+		{
+			// compute the vector midway between xDir and nDir
+			mVec = zDir + tDir;
+			// general case could also use
+			// spinP = g3::one<g3::Spinor>() + tDir * zDir;
+			// but working with mid direction unifies with above code
+		}
+		g3::Vector const mDir{ g3::direction(mVec) };
+
+		// use mid direction to compute the half spinor and normalize
+		spinP = mDir * zDir;
+		return spinP;
+	}
+
+	/*! \brief Spinor with shortest path rotation between xVec and nVec
+	 *
+	 * Result, spinQ, provides rotation that exactly aligns
+	 * direction of xVec with direction of nVec via:
+	 * \arg direction(nVec) = spinQ * direction(xVec) * reverse(spinQ)
+	 */
+	inline
+	engabra::g3::Spinor
+	spinorShortPathFromInto
 		( engabra::g3::Vector const & xVec
 		, engabra::g3::Vector const & nVec
 		)
@@ -206,34 +178,46 @@ namespace align
 
 		// check for singular condition
 		double const xaDot{ g3::dotDub(xDir, nDir) };
-		double const numerator{ 1. + xaDot };
+		double const halfMag{ 1. + xaDot };
 		constexpr double tol{ std::numeric_limits<double>::epsilon() };
 
-		g3::Vector mDir{};
-		if (numerator < tol) // anti-parallel
+		g3::Vector mVec{};
+		if (halfMag < tol) // anti-parallel
 		{
 			std::size_t const ndxSmallest{ ndxOfSmallestMag(xDir) };
 			static std::array<g3::Vector, 3u> const eDirs
 				{ g3::e1, g3::e2, g3::e3 };
 			g3::Vector const & eDir = eDirs[ndxSmallest];
-			mDir = (g3::wedgeBiv(eDir, xDir) * xDir).theVec;
+			mVec = (g3::wedgeBiv(eDir, xDir) * xDir).theVec;
 		}
 		else // general case
 		{
 			// compute the vector midway between xDir and nDir
-			mDir = g3::direction(xDir + nDir);
+			mVec = xDir + nDir;
 			// general case could also use
 			// spinQ = g3::one<g3::Spinor>() + nDir * xDir;
 			// but working with mid direction unifies with above code
 		}
+		g3::Vector const mDir{ g3::direction(mVec) };
 
 		// use mid direction to compute the half spinor and normalize
 		spinQ = mDir * xDir;
-		spinQ = g3::direction(spinQ);
 		return spinQ;
 	}
 
-	/*! Specialization for alignement of two pairs of Vectors
+	//! Default Template: align exactPair exactly and closePair best possible.
+	template <typename ExactType, typename CloseType>
+	inline
+	Attitude
+	attitudeBetween
+		( ExactPair<ExactType> const & // exactPair
+		, ClosePair<CloseType> const & // closePair
+		)
+	{
+		return null<Attitude>(); // override with template specializations
+	}
+
+	/*! \brief Specialization for alignement of two pairs of Vectors
 	 *
 	 * Application of the computed attitude transformation will align
 	 * the exact pair exactly (within numeric tolerance) and will align
@@ -257,42 +241,110 @@ namespace align
 		using namespace engabra;
 
 		// exact pair
-		g3::Vector const xVec{ g3::direction(exactVecPair.theFrom.theItem) };
-		g3::Vector const aVec{ g3::direction(exactVecPair.theInto.theItem) };
+		g3::Vector const xDir{ g3::direction(exactVecPair.fromDir()) };
+		g3::Vector const aDir{ g3::direction(exactVecPair.intoDir()) };
 		// close pair
-		g3::Vector const yVec{ g3::direction(closeVecPair.theFrom.theItem) };
-		g3::Vector const bVec{ g3::direction(closeVecPair.theInto.theItem) };
+		g3::Vector const yDir{ g3::direction(closeVecPair.fromDir()) };
+		g3::Vector const bDir{ g3::direction(closeVecPair.intoDir()) };
 
 		// compute first spinor to align {a,x}
-		g3::Spinor const spinQ{ spinorBetweenFromInto(xVec, aVec) };
+		g3::Spinor const spinQ{ spinorShortPathFromInto(xDir, aDir) };
 
-		g3::Vector const cRej{ (aVec * g3::wedgeBiv(aVec, bVec)).theVec };
-		g3::Vector const zRej{ (xVec * g3::wedgeBiv(xVec, yVec)).theVec };
+		g3::Vector const cRej{ (aDir * g3::wedgeBiv(aDir, bDir)).theVec };
+		g3::Vector const zRej{ (xDir * g3::wedgeBiv(xDir, yDir)).theVec };
 		g3::Vector const tRej{ (spinQ * zRej * reverse(spinQ)).theVec };
 
 		// compute secondary direction bivectors
-		g3::Spinor const spinP{ spinorBetweenFromInto(tRej, cRej) };
+		engabra::g3::BiVector const aDual{ g3::e123 * aDir };
+		g3::Spinor const spinP{ spinorInPlaneFromInto(aDual, tRej, cRej) };
 
 		// composite the two rotation steps and return
 		g3::Spinor const spinR{ spinP * spinQ };
 		return Attitude(spinR);
 	}
 
-	/*! Specialization to align bivector pair exactly with vectors for azimuth
+	/*! \brief Specialization for alignement of bivector and vector pairs
 	 *
+	 * Application of the computed attitude transformation will align
+	 * the exact bivectors exactly (within numeric tolerance) and will align
+	 * projections of the close pair vectors where the projections are
+	 * onto the bivector plane of exact alignment.
 	 */
-	/*
 	template <>
 	inline
 	Attitude
 	attitudeBetween
-		( exactPair<engabra::g3::BiVector> const & exactBivPair
-		, closePair<engabra::g3::Vector> const & closeVecPair
+		( ExactPair<engabra::g3::BiVector> const & exactBivPair
+		, ClosePair<engabra::g3::Vector> const & closeVecPair
 		)
 	{
-		return null<Attitude>();
+		using namespace engabra;
+		// exact pair - as vector duals of bivector pair
+		ExactPair<g3::Vector> const exactVecPair
+			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			);
+		// then utilize the vector-pair, vector-pair alignment function
+		using g3::Vector;
+		return attitudeBetween<Vector, Vector>(exactVecPair, closeVecPair);
 	}
-	*/
+
+	/*! \brief Specialization for alignement of vector and bivector pairs
+	 *
+	 * Application of the computed attitude transformation will align
+	 * the exact vectors exactly (within numeric tolerance) and will align
+	 * the commutator product of the close bivectors such that it contains
+	 * the vector of exact alignment.
+	 */
+	template <>
+	inline
+	Attitude
+	attitudeBetween
+		( ExactPair<engabra::g3::Vector> const & exactVecPair
+		, ClosePair<engabra::g3::BiVector> const & closeBivPair
+		)
+	{
+		using namespace engabra;
+		// close pair- as vector duals of bivector pair
+		ClosePair<g3::Vector> const closeVecPair
+			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			);
+		// then utilize the vector-pair, vector-pair alignment function
+		using g3::Vector;
+		return attitudeBetween<Vector, Vector>(exactVecPair, closeVecPair);
+	}
+
+	/*! \brief Specialization for alignement of bivector and bivector pairs
+	 *
+	 * Application of the computed attitude transformation will align
+	 * the exact bivectors exactly (within numeric tolerance) and will
+	 * align the commutator product of the close bivectors such that it
+	 * is perpendicular to the common exact bivector planes.
+	 */
+	template <>
+	inline
+	Attitude
+	attitudeBetween
+		( ExactPair<engabra::g3::BiVector> const & exactBivPair
+		, ClosePair<engabra::g3::BiVector> const & closeBivPair
+		)
+	{
+		using namespace engabra;
+		// exact pair - as vector duals of bivector pair
+		ExactPair<g3::Vector> const exactVecPair
+			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			);
+		// close pair- as vector duals of bivector pair
+		ClosePair<g3::Vector> const closeVecPair
+			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			);
+		// then utilize the vector-pair, vector-pair alignment function
+		using g3::Vector;
+		return attitudeBetween<Vector, Vector>(exactVecPair, closeVecPair);
+	}
 
 
 } // [align]
