@@ -27,20 +27,30 @@
 ##
 
 
+add_library(${${aProjName}HdrName} INTERFACE)
+
 # list of headers that form package public interface
-set(aProjPublicHeaders
+target_sources(${${aProjName}HdrName}
 
-	Rigibra
-	Rigibra.hpp
-	type.hpp
-	func.hpp
+	PUBLIC
+
+		FILE_SET allHeaders
+		TYPE HEADERS
+		BASE_DIRS
+			${CMAKE_CURRENT_SOURCE_DIR}
+		FILES
+			Rigibra
+			Rigibra.hpp
+			align.hpp
+			alignType.hpp
+			func.hpp
+			type.hpp
 
 	)
 
-# install (public) header files
 install(
-	FILES ${aProjPublicHeaders}
+	TARGETS ${${aProjName}HdrName}
+	FILE_SET allHeaders
 	DESTINATION
-		${CMAKE_INSTALL_INCLUDEDIR}/${aProjName}
+		${CMAKE_INSTALL_INCLUDEDIR}
 	)
-

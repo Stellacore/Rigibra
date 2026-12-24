@@ -38,25 +38,31 @@ set(unitTests
 
 foreach(aUnitTest ${unitTests}) # loop over all tests
 
-	add_executable(${aUnitTest} ${aUnitTest}.cpp)
+	add_executable(${aUnitTest}
+		)
 
-	target_compile_options(
-		${aUnitTest}
+	target_sources(${aUnitTest}
+		PRIVATE
+			${aUnitTest}.cpp
+		)
+
+	target_compile_options(${aUnitTest}
 		PRIVATE
 			$<$<CXX_COMPILER_ID:Clang>:${BUILD_FLAGS_FOR_CLANG}>
 			$<$<CXX_COMPILER_ID:GNU>:${BUILD_FLAGS_FOR_GCC}>
 			$<$<CXX_COMPILER_ID:MSVC>:${BUILD_FLAGS_FOR_VISUAL}>
 		)
 
-	target_include_directories(
-		${aUnitTest}
-		PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include # public interface
-		PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../src # project source
-		PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}  # local test code includes
+	target_include_directories(${aUnitTest}
+		PUBLIC
+			${CMAKE_CURRENT_SOURCE_DIR}/../include # public interface
+		PRIVATE
+			${CMAKE_CURRENT_SOURCE_DIR}/../src # project source
+		PRIVATE
+			${CMAKE_CURRENT_SOURCE_DIR}  # local test code includes
 		)
 
-	target_link_libraries(
-		${aUnitTest}
+	target_link_libraries(${aUnitTest}
 		PRIVATE
 			Engabra::Engabra
 			${aProjName}::${aProjName}

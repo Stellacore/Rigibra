@@ -26,21 +26,25 @@
 ## -- CMake build system description
 ##
 
-cmake_minimum_required(VERSION 3.13)
+# cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.30)
 
 set(aProjName "Rigibra")
 set(${aProjName}LibName Rigibra)
+set(${aProjName}HdrName RigibraHeaders)
 set(aProjVersion "0.1.1")  # set based on features, updates and patches
 
 # Get source code identifier (e.g. hash code from git repo)
 include(./cmake/func_setReleaseTag.cmake)
 setReleaseTag(aSourceIdentity)
 
-project(
-	${aProjName}
-	VERSION ${aProjVersion}
-	DESCRIPTION "Rigibra - RIGId body algeBRA package '${aSourceIdentity}'"
-	LANGUAGES CXX
+project(${aProjName}
+	VERSION
+		${aProjVersion}
+	DESCRIPTION
+		"Rigibra - RIGId body algeBRA package '${aSourceIdentity}'"
+	LANGUAGES
+		CXX
 	)
 
 
@@ -55,9 +59,6 @@ message("### PROJECT_VERSION: " ${PROJECT_VERSION})
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-# If any compile flags definitions - add here
-add_definitions()
 
 
 set(BUILD_FLAGS_FOR_CLANG
@@ -122,7 +123,7 @@ message("### EXPORT_FILENAME: " ${EXPORT_FILENAME})
 # === Documentation
 # ===
 
-add_subdirectory(doc) # project reference documentation
+### add_subdirectory(doc) # project reference documentation
 
 # ===
 # === Library
@@ -149,7 +150,7 @@ add_subdirectory(test) # developer unit tests (check source code operation)
 # ===
 
 # CMake configuration file packaging
-add_subdirectory(cmake) # generate .cmake files for downstream use
+## add_subdirectory(cmake) # generate .cmake files for downstream use
 
 ##
 ## -- CMake configuration utilities
