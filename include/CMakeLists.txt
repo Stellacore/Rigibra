@@ -50,7 +50,7 @@ target_sources(${${aProjName}HdrName}
 
 install(
 	TARGETS ${${aProjName}HdrName}
+	EXPORT ExportTargetsName
 	FILE_SET allHeaders
-	DESTINATION
-		${CMAKE_INSTALL_INCLUDEDIR}
 	)
+

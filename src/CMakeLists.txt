@@ -39,6 +39,12 @@ target_sources(${${aProjName}LibName}
 
 	)
 
+target_compile_definitions(${${aProjName}LibName}
+	PUBLIC
+		Rigibra_Project_Version=\"${aProjVersion}\"
+		Rigibra_Source_Identity=\"${aSourceIdentity}\"
+	)
+
 target_compile_options(${${aProjName}LibName}
 	PRIVATE
 		$<$<CXX_COMPILER_ID:Clang>:${BUILD_FLAGS_FOR_CLANG}>
@@ -64,9 +70,11 @@ target_link_libraries(
 install(
 	TARGETS
 		${${aProjName}LibName}
-	ARCHIVE DESTINATION
+	EXPORT ExportTargetsName
+	DESTINATION
 		${CMAKE_INSTALL_LIBDIR}
 	)
+
 
 # Alias for use in downstream CMakeLists
 add_library(${aProjName}::${aProjName} ALIAS ${${aProjName}LibName})

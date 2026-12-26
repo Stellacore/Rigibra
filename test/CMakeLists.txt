@@ -46,6 +46,12 @@ foreach(aUnitTest ${unitTests}) # loop over all tests
 			${aUnitTest}.cpp
 		)
 
+	target_compile_definitions(${aUnitTest}
+		PUBLIC
+			Rigibra_Project_Version=\"${aProjVersion}\"
+			Rigibra_Source_Identity=\"${aSourceIdentity}\"
+		)
+
 	target_compile_options(${aUnitTest}
 		PRIVATE
 			$<$<CXX_COMPILER_ID:Clang>:${BUILD_FLAGS_FOR_CLANG}>

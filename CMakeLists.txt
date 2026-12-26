@@ -65,8 +65,6 @@ set(BUILD_FLAGS_FOR_CLANG
 	""
 	)
 set(BUILD_FLAGS_FOR_GCC
-	"-DRigibra_Project_Version=\"${aProjVersion}\""
-	"-DRigibra_Source_Identity=\"${aSourceIdentity}\""
 	#
 	-pthread
 	-fomit-frame-pointer
@@ -96,11 +94,6 @@ message(Engabra Version: ${Engabra_VERSION})
 ## -- configure packaging utilities
 ##
 
-# unit test capabilities
-# include and enable here for enable to be inherited by subdir tree
-include(CTest)
-enable_testing()
-
 # Needs to be included first for use in subdir CMakeLists.txt files
 include(GNUInstallDirs) # creates/sets CMAKE_INSTALL_<dir>
 
@@ -109,13 +102,6 @@ include(GNUInstallDirs) # creates/sets CMAKE_INSTALL_<dir>
 ## -- project source tree description
 ##
 
-set(EXPORT_ALIAS_NAME ${aProjName}::${aProjName})
-set(EXPORT_TARGETS_NAME ${aProjName}Targets)
-set(EXPORT_FILENAME ${EXPORT_TARGETS_NAME}.cmake)
-message("### EXPORT_ALIAS_NAME: " ${EXPORT_ALIAS_NAME})
-message("### EXPORT_TARGETS_NAME: " ${EXPORT_TARGETS_NAME})
-message("### EXPORT_FILENAME: " ${EXPORT_FILENAME})
-
 
 ## -- Inform CMake about project tree
 
@@ -123,27 +109,52 @@ message("### EXPORT_FILENAME: " ${EXPORT_FILENAME})
 # === Documentation
 # ===
 
-### add_subdirectory(doc) # project reference documentation
+## TODO add_subdirectory(doc) # project reference documentation
 
 # ===
 # === Library
 # ===
 
-add_subdirectory(src) # project source code
 add_subdirectory(include) # project library public interface (e.g. c++ headers)
+add_subdirectory(src) # project source code
 
 # ===
 # === Tests
 # ===
 
-add_subdirectory(test) # developer unit tests (check source code operation)
-#add_subdirectory(vnv) # use-case verifcation and validation tests
+option(BUILD_TESTING "Enable project unit testing" ON)
+option(BUILD_VNV "Enable independent project verify and validate" ON)
+
+# unit test capabilities
+if (BUILD_TESTING)
+	include(CTest)
+	enable_testing()
+	add_subdirectory(test) # developer unit tests (check source code operation)
+endif()
 
 # ===
 # === Demonstrations
 # ===
 
 #add_subdirectory(demo) # demonstration/example code
+
+# ===
+# === Create cmake files that can be used to import into another project
+# ===
+
+install(
+	EXPORT ExportTargetsName
+	DESTINATION
+		${CMAKE_INSTALL_LIBDIR}/cmake/${aProjName}
+	NAMESPACE
+		${aProjName}::
+	)
+
+# independent project verification and validation
+if (BUILD_VNV)
+#	add_subdirectory(vnv) # use-case verifcation and validation tests
+endif()
+
 
 # ===
 # === Packaging
