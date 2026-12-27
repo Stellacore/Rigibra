@@ -28,40 +28,40 @@
 
 
 # create CMake library target
-add_library(${${aProjName}LibName}
+add_library(${theProjLibName}
 	STATIC
 	)
 
 # list of sources on which library depends
-target_sources(${${aProjName}LibName}
+target_sources(${theProjLibName}
 	PRIVATE
 		Rigibra.cpp
 
 	)
 
-target_compile_definitions(${${aProjName}LibName}
+target_compile_definitions(${theProjLibName}
 	PUBLIC
-		Rigibra_Project_Version=\"${aProjVersion}\"
+		Rigibra_Project_Version=\"${theProjVersion}\"
 		Rigibra_Source_Identity=\"${aSourceIdentity}\"
 	)
 
-target_compile_options(${${aProjName}LibName}
+target_compile_options(${theProjLibName}
 	PRIVATE
 		$<$<CXX_COMPILER_ID:Clang>:${BUILD_FLAGS_FOR_CLANG}>
 		$<$<CXX_COMPILER_ID:GNU>:${BUILD_FLAGS_FOR_GCC}>
 		$<$<CXX_COMPILER_ID:MSVC>:${BUILD_FLAGS_FOR_VISUAL}>
 	)
 
-target_include_directories(${${aProjName}LibName}
+target_include_directories(${theProjLibName}
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
-		$<INSTALL_INTERFACE:include/${aProjName}>
+		$<INSTALL_INTERFACE:include/${theProjName}>
 	PRIVATE
 		${CMAKE_CURRENT_SOURCE_DIR}
 	)
 
 target_link_libraries(
-	${${aProjName}LibName}
+	${theProjLibName}
 	PUBLIC
 		Engabra::Engabra
 	)
@@ -69,7 +69,7 @@ target_link_libraries(
 # install the library
 install(
 	TARGETS
-		${${aProjName}LibName}
+		${theProjLibName}
 	EXPORT ExportTargetsName
 	DESTINATION
 		${CMAKE_INSTALL_LIBDIR}
@@ -77,5 +77,5 @@ install(
 
 
 # Alias for use in downstream CMakeLists
-add_library(${aProjName}::${aProjName} ALIAS ${${aProjName}LibName})
+add_library(${theProjName}::${theProjName} ALIAS ${theProjLibName})
 

@@ -27,8 +27,8 @@ find_package(Doxygen)
 if (DOXYGEN_FOUND)
 
 	# Variables for expansion in Doxyfile template
-	set(DoxyProjName "${aProjName}")
-	set(DoxyProjVersion "${aProjVersion}")
+	set(DoxyProjName "${theProjName}")
+	set(DoxyProjVersion "${theProjVersion}")
 	set(DoxyProjTagline "${PROJECT_DESCRIPTION}")
 
 	# Default enable doxygen build option

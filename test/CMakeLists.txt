@@ -48,7 +48,7 @@ foreach(aUnitTest ${unitTests}) # loop over all tests
 
 	target_compile_definitions(${aUnitTest}
 		PUBLIC
-			Rigibra_Project_Version=\"${aProjVersion}\"
+			Rigibra_Project_Version=\"${theProjVersion}\"
 			Rigibra_Source_Identity=\"${aSourceIdentity}\"
 		)
 
@@ -71,7 +71,7 @@ foreach(aUnitTest ${unitTests}) # loop over all tests
 	target_link_libraries(${aUnitTest}
 		PRIVATE
 			Engabra::Engabra
-			${aProjName}::${aProjName}
+			${theProjName}::${theProjName}
 		)
 
 	# add test to CTest collection

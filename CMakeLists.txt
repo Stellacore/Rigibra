@@ -29,31 +29,36 @@
 # cmake_minimum_required(VERSION 3.13)
 cmake_minimum_required(VERSION 3.30)
 
-set(aProjName "Rigibra")
-set(${aProjName}LibName Rigibra)
-set(${aProjName}HdrName RigibraHeaders)
-set(aProjVersion "0.1.1")  # set based on features, updates and patches
+set(theProjName "Rigibra")
+set(theProjLibName Rigibra)
+set(theProjHdrName RigibraHeaders)
+set(theProjVersion "0.1.1")  # set based on features, updates and patches
+
+message("####==== theProjName: ${theProjName}")
+message("####==== theProjLibName: ${theProjLibName}")
+message("####==== theProjHdrName: ${theProjHdrName}")
 
 # Get source code identifier (e.g. hash code from git repo)
 include(./cmake/func_setReleaseTag.cmake)
 setReleaseTag(aSourceIdentity)
 
-project(${aProjName}
+project(${theProjName}
 	VERSION
-		${aProjVersion}
+		${theProjVersion}
 	DESCRIPTION
 		"Rigibra - RIGId body algeBRA package '${aSourceIdentity}'"
 	LANGUAGES
 		CXX
 	)
 
-
 message("### CMAKE_MAJOR_VERSION: " ${CMAKE_MAJOR_VERSION})
 message("### CMAKE_MINOR_VERSION: " ${CMAKE_MINOR_VERSION})
 message("### CMAKE_PATCH_VERSION: " ${CMAKE_PATCH_VERSION})
 message("### CMAKE_TWEAK_VERSION: " ${CMAKE_TWEAK_VERSION})
-message("### PROJECT: " ${PROJECT})
+
+message("### PROJECT_NAME: " ${PROJECT_NAME})
 message("### PROJECT_VERSION: " ${PROJECT_VERSION})
+message("### PROJECT_DESCRIPTION: " ${PROJECT_DESCRIPTION})
 
 
 set(CMAKE_CXX_STANDARD 17)
@@ -145,9 +150,9 @@ endif()
 install(
 	EXPORT ExportTargetsName
 	DESTINATION
-		${CMAKE_INSTALL_LIBDIR}/cmake/${aProjName}
+		${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 	NAMESPACE
-		${aProjName}::
+		${PROJECT_NAME}::
 	)
 
 # independent project verification and validation
@@ -167,19 +172,18 @@ endif()
 ## -- CMake configuration utilities
 ##
 
-message("####==== aProjName: ${aProjName}")
-message("####==== ${aProjName}_VERSION: ${${aProjName}_VERSION}")
+message("####==== ${PROJECT_NAME}_VERSION: ${${PROJECT_NAME}_VERSION}")
 set_property(
-	TARGET ${aProjName}
-	PROPERTY VERSION ${${aProjName}_VERSION}
+	TARGET ${PROJECT_NAME}
+	PROPERTY VERSION ${${PROJECT_NAME}_VERSION}
 	)
 set_property(
-	TARGET ${aProjName}
-	PROPERTY VERSION INTERFACE_${aProjName}_MAJOR_VERSION 1
+	TARGET ${PROJECT_NAME}
+	PROPERTY VERSION INTERFACE_${PROJECT_NAME}_MAJOR_VERSION 1
 	)
 set_property(
-	TARGET ${aProjName}
-	APPEND PROPERTY COMPATIBLE_INTERFACE_STRING ${aProjName}_MAJOR_VERSION
+	TARGET ${PROJECT_NAME}
+	APPEND PROPERTY COMPATIBLE_INTERFACE_STRING ${PROJECT_NAME}_MAJOR_VERSION
 	)
 
 ##
@@ -189,7 +193,7 @@ set_property(
 # Override default install location for testing this package
 # In general default (no command here) will install to /usr/{lib,bin,...}
 # - but here, set package to sandbox location for easier/safer testing
-# set (DEB_PACKAGE_ROOT "/tmpLocal/${aProjName}")
+# set (DEB_PACKAGE_ROOT "/tmpLocal/${PROJECT_NAME}")
 # - default is "/usr" (e.g. for system packages)
 # - specify explicitly as "/usr/local" as a developer local package
 # - extract from command line
@@ -203,12 +207,12 @@ set(CPACK_GENERATOR "DEB")
 # === Distribution package creation
 #
 
-	set(aProj_PACKAGE_VENDOR "https://github.com/Stellacore")
-	set(aProj_PACKAGE_MAINTAINER "https://github.com/Stellacore/${aProjName}")
+	set(theProj_PACKAGE_VENDOR "https://github.com/Stellacore")
+	set(theProj_PACKAGE_MAINTAINER "https://github.com/Stellacore/${PROJECT_NAME}")
 
 	# Specify generic cross-package distribuation properties
-	# set(CPACK_PACKAGE_NAME ${aProjName}) # same as default
-	set(CPACK_PACKAGE_VENDOR "${aProj_PACKAGE_VENDOR}")
+	# set(CPACK_PACKAGE_NAME ${PROJECT_NAME}) # same as default
+	set(CPACK_PACKAGE_VENDOR "${theProj_PACKAGE_VENDOR}")
 	set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
 	set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
 	set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
@@ -219,7 +223,7 @@ set(CPACK_GENERATOR "DEB")
 
 		set(CPACK_PACKAGING_INSTALL_PREFIX "${DEB_PACKAGE_ROOT}")
 		# Set package(Generator) specific characteristics
-		set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${aProj_PACKAGE_MAINTAINER}")
+		set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${theProj_PACKAGE_MAINTAINER}")
 		# -- deps:
 		set(APT_PACKAGE_DEPLIST
 		#	"libeigen3-dev (>= ${EigenVersion}) \

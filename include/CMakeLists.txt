@@ -27,10 +27,10 @@
 ##
 
 
-add_library(${${aProjName}HdrName} INTERFACE)
+add_library(${theProjHdrName} INTERFACE)
 
 # list of headers that form package public interface
-target_sources(${${aProjName}HdrName}
+target_sources(${theProjHdrName}
 
 	PUBLIC
 
@@ -49,7 +49,7 @@ target_sources(${${aProjName}HdrName}
 	)
 
 install(
-	TARGETS ${${aProjName}HdrName}
+	TARGETS ${theProjHdrName}
 	EXPORT ExportTargetsName
 	FILE_SET allHeaders
 	)
