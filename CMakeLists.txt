@@ -40,13 +40,13 @@ message("####==== theProjHdrName: ${theProjHdrName}")
 
 # Get source code identifier (e.g. hash code from git repo)
 include(./cmake/func_setReleaseTag.cmake)
-setReleaseTag(aSourceIdentity)
+setReleaseTag(theSourceIdentity)
 
 project(${theProjName}
 	VERSION
 		${theProjVersion}
 	DESCRIPTION
-		"Rigibra - RIGId body algeBRA package '${aSourceIdentity}'"
+		"Rigibra - RIGId body algeBRA package '${theSourceIdentity}'"
 	LANGUAGES
 		CXX
 	)
@@ -114,7 +114,7 @@ include(GNUInstallDirs) # creates/sets CMAKE_INSTALL_<dir>
 # === Documentation
 # ===
 
-## TODO add_subdirectory(doc) # project reference documentation
+add_subdirectory(doc) # project reference documentation
 
 # ===
 # === Library

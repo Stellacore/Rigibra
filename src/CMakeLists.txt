@@ -42,7 +42,7 @@ target_sources(${theProjLibName}
 target_compile_definitions(${theProjLibName}
 	PUBLIC
 		Rigibra_Project_Version=\"${theProjVersion}\"
-		Rigibra_Source_Identity=\"${aSourceIdentity}\"
+		Rigibra_Source_Identity=\"${theSourceIdentity}\"
 	)
 
 target_compile_options(${theProjLibName}
