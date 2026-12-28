@@ -64,7 +64,6 @@ foreach(aUnitTest ${unitTests}) # loop over all tests
 			${CMAKE_CURRENT_SOURCE_DIR}/../include # public interface
 		PRIVATE
 			${CMAKE_CURRENT_SOURCE_DIR}/../src # project source
-		PRIVATE
 			${CMAKE_CURRENT_SOURCE_DIR}  # local test code includes
 		)
 
