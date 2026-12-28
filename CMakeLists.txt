@@ -30,9 +30,18 @@
 cmake_minimum_required(VERSION 3.30)
 
 set(theProjName "Rigibra")
+set(theProjVersion "0.1.1")  # set based on features, updates and patches
 set(theProjLibName Rigibra)
 set(theProjHdrName RigibraHeaders)
-set(theProjVersion "0.1.1")  # set based on features, updates and patches
+set(theProjTitle "Rigibra - RIGId body algeBRA package")
+set(theProjDescription
+	[[
+	The Rigibra library provides C++ structures, classes and algorithms
+	for representing and manipulating rigid body orientation and dynamics.
+	]]
+	)
+set(theProjVendor "https://github.com/Stellacore")
+set(theProjMaintainer "https://github.com/Stellacore/${theProjName}")
 
 message("####==== theProjName: ${theProjName}")
 message("####==== theProjLibName: ${theProjLibName}")
@@ -46,7 +55,7 @@ project(${theProjName}
 	VERSION
 		${theProjVersion}
 	DESCRIPTION
-		"Rigibra - RIGId body algeBRA package '${theSourceIdentity}'"
+		"${theProjTitle} id:${theSourceIdentity}"
 	LANGUAGES
 		CXX
 	)
@@ -197,44 +206,35 @@ set_property(
 # - default is "/usr" (e.g. for system packages)
 # - specify explicitly as "/usr/local" as a developer local package
 # - extract from command line
-set (DEB_PACKAGE_ROOT "${CMAKE_INSTALL_PREFIX}")
+set(DEB_PACKAGE_ROOT "${CMAKE_INSTALL_PREFIX}")
 set(CPACK_PACKAGING_INSTALL_PREFIX "${DEB_PACKAGE_ROOT}")
+
+# Specify generic cross-package distribuation properties
+# set(CPACK_PACKAGE_NAME ${PROJECT_NAME}) # same as default
+set(CPACK_PACKAGE_VENDOR "${theProjVendor}")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
+set(CPACK_PACKAGE_DESCRIPTION "${theProjDescription}")
+set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+set(CPACK_PACKAGE_VERSION_TWEAK ${PROJECT_VERSION_TWEAK})
+
 
 # list of packages to create (e.g. "DEB;RPM;...") if all tools installed
 set(CPACK_GENERATOR "DEB")
 
-#
-# === Distribution package creation
-#
-
-	set(theProj_PACKAGE_VENDOR "https://github.com/Stellacore")
-	set(theProj_PACKAGE_MAINTAINER "https://github.com/Stellacore/${PROJECT_NAME}")
-
-	# Specify generic cross-package distribuation properties
-	# set(CPACK_PACKAGE_NAME ${PROJECT_NAME}) # same as default
-	set(CPACK_PACKAGE_VENDOR "${theProj_PACKAGE_VENDOR}")
-	set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
-	set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
-	set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
-	set(CPACK_PACKAGE_VERSION_TWEAK ${PROJECT_VERSION_TWEAK})
-
-
 	# == Debian package
 
-		set(CPACK_PACKAGING_INSTALL_PREFIX "${DEB_PACKAGE_ROOT}")
-		# Set package(Generator) specific characteristics
-		set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${theProj_PACKAGE_MAINTAINER}")
-		# -- deps:
-		set(APT_PACKAGE_DEPLIST
-		#	"libeigen3-dev (>= ${EigenVersion}) \
-			"engabra (>= 0.2.0) \
-			"
-			)
-		set(CPACK_DEBIAN_PACKAGE_DEPENDS ${APT_PACKAGE_DEPLIST})
-
-
-	# Must be included after the package variables are set
-	include(CPack)
+	set(CPACK_PACKAGING_INSTALL_PREFIX "${DEB_PACKAGE_ROOT}")
+	# Set package(Generator) specific characteristics
+	set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${theProjMaintainer}")
+	# -- deps:
+	set(APT_PACKAGE_DEPLIST
+	#	"libeigen3-dev (>= ${EigenVersion}) \
+		"engabra (>= 0.2.0) \
+		"
+		)
+	set(CPACK_DEBIAN_PACKAGE_DEPENDS ${APT_PACKAGE_DEPLIST})
 
 message("###")
 message("### CMAKE_INSTALL_LIBDIR: " ${CMAKE_INSTALL_LIBDIR})
@@ -249,5 +249,9 @@ message("### CMAKE_INSTALL_FULL_DOCDIR: " ${CMAKE_INSTALL_FULL_DOCDIR})
 message("###")
 message("### DEB_PACKAGE_ROOT: " ${DEB_PACKAGE_ROOT})
 message("###")
+
+
+# Must be included after the package variables are set
+include(CPack)
 
 
