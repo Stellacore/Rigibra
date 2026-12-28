@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_func_CN_INCL_
-#define Rigibra_func_CN_INCL_
+#pragma once
+
 
 /*! \file
 \brief Contains functions for operating with rigid body objects.
@@ -119,4 +119,3 @@ namespace rigibra
 } // [rigibra]
 
 
-#endif // Rigibra_func_CN_INCL_

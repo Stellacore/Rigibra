@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_type_INCL_
-#define Rigibra_type_INCL_
+#pragma once
+
 
 /*! \file
 \brief Contains fundamental types for expressing rigid body orientations.
@@ -586,4 +586,3 @@ namespace
 
 } // [anon]
 
-#endif // Rigibra_type_INCL_

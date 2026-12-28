@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_hpp_INCL_
-#define Rigibra_hpp_INCL_
+#pragma once
+
 
 /*! \file
  * \brief Top level include file for all of Rigibra utilities.
@@ -59,4 +59,3 @@ namespace rigibra
 } // [rigibra]
 
 
-#endif // Rigibra_hpp_INCL_

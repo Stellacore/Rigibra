@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_NS_CN_INCL_
-#define Rigibra_NS_CN_INCL_
+#pragma once
+
 
 /*! \file
 \brief Contains TODO
@@ -48,4 +48,3 @@ namespace NS
 } // [rigibra]
 
 
-#endif // Rigibra_NS_CN_INCL_
