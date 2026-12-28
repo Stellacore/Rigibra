@@ -34,7 +34,7 @@ function(setReleaseTag ReleaseTagVar)
 
 		# run git command to extract tag info
 		execute_process(
-			COMMAND ${GIT_CMD} describe
+			COMMAND ${GIT_CMD} describe --always --dirty
 			OUTPUT_VARIABLE ResultString
 			ERROR_VARIABLE ErrorString
 			WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
