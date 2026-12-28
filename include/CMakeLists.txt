@@ -22,14 +22,14 @@
 # SOFTWARE.
 #
 
+
 ##
-## -- CMake public header sources
+## Header only interface library
 ##
 
 
 add_library(${theProjHdrName} INTERFACE)
 
-# list of headers that form package public interface
 target_sources(${theProjHdrName}
 
 	PUBLIC
@@ -37,8 +37,10 @@ target_sources(${theProjHdrName}
 		FILE_SET allHeaders
 		TYPE HEADERS
 		BASE_DIRS
-			${CMAKE_CURRENT_SOURCE_DIR}
+			$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+			$<INSTALL_INTERFACE:${CMAKE_INSTALL_INSTALLDIR}/${PROJECT_NAME}>
 		FILES
+			# headers that form package public interface
 			Rigibra
 			Rigibra.hpp
 			align.hpp
@@ -52,5 +54,7 @@ install(
 	TARGETS ${theProjHdrName}
 	EXPORT ExportTargetsName
 	FILE_SET allHeaders
+	DESTINATION
+		${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}
 	)
 
