@@ -33,9 +33,11 @@
 #include <Engabra>
 #include <Rigibra>
 
-#include <limits>
+#include <array>
 #include <iostream>
+#include <limits>
 #include <sstream>
+#include <vector>
 
 
 namespace test
@@ -303,13 +305,12 @@ namespace
 		}
 	}
 
-	//! Examples for documentation
+	//! Check attitudeBetween() for dual entities
 	void
 	testDualFunctions
 		( std::ostream & oss
 		)
 	{
-
 		using namespace engabra;
 		using namespace rigibra::align;
 
@@ -395,6 +396,54 @@ namespace
 		}
 	}
 
+	//! Check transformBetween()
+	void
+	testTransform
+		( std::ostream & oss
+		)
+	{
+		using namespace engabra;
+		using namespace rigibra;
+
+		// generate a pseudo-random alignments
+		Location const expLoc{ 23., -7., 11 };
+		Attitude const expAtt(PhysAngle{ g3::BiVector{ .4, -.7, .5 } });
+		Transform const expXform{ expLoc, expAtt };
+
+		std::array<g3::Vector, 3u> const fromPnts
+			{ g3::Vector{ 7., 2., -4. }
+			, g3::Vector{ -5., 2., 7. }
+			, g3::Vector{ 6., 2., -4. }
+			};
+		std::vector<g3::Vector> const intoPnts
+			{ expXform(fromPnts[0])
+			, expXform(fromPnts[1])
+			, expXform(fromPnts[2])
+			};
+
+		Transform const gotXform
+			{ align::transformBetweenFromInto(fromPnts, intoPnts) };
+
+		constexpr double tol{ 16. * std::numeric_limits<double>::epsilon() };
+
+		Attitude const & gotAtt = gotXform.theAtt;
+		if (! test::nearlySameAttitude(gotAtt, expAtt, tol))
+		{
+			oss << "Failure of transform attitude test\n";
+			oss << "exp: " << expAtt << '\n';
+			oss << "got: " << gotAtt << '\n';
+		}
+		g3::Vector const & gotLoc = gotXform.theLoc;
+		if (! g3::nearlyEquals(gotLoc, expLoc, tol))
+		{
+			g3::Vector const difLoc{ gotLoc - expLoc };
+			oss << "Failure of transform location test\n";
+			oss << "exp: " << expLoc << '\n';
+			oss << "got: " << gotLoc << '\n';
+			oss << "dif: " << difLoc << '\n';
+		}
+	}
+
 }
 
 //! Check behavior of NS
@@ -410,6 +459,7 @@ main
 	testSingularAlign2(oss);
 	testExampleCase(oss);
 	testDualFunctions(oss);
+	testTransform(oss);
 
 	if (oss.str().empty()) // Only pass if no errors were encountered
 	{
