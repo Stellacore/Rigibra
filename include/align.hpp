@@ -243,11 +243,11 @@ namespace align
 		using namespace engabra;
 
 		// exact pair
-		g3::Vector const xDir{ g3::direction(exactVecPair.fromDir()) };
-		g3::Vector const aDir{ g3::direction(exactVecPair.intoDir()) };
+		g3::Vector const xDir{ g3::direction(exactVecPair.from()) };
+		g3::Vector const aDir{ g3::direction(exactVecPair.into()) };
 		// close pair
-		g3::Vector const yDir{ g3::direction(closeVecPair.fromDir()) };
-		g3::Vector const bDir{ g3::direction(closeVecPair.intoDir()) };
+		g3::Vector const yDir{ g3::direction(closeVecPair.from()) };
+		g3::Vector const bDir{ g3::direction(closeVecPair.into()) };
 
 		// compute first spinor to align {a,x}
 		g3::Spinor const spinQ{ spinorShortPathFromInto(xDir, aDir) };
@@ -283,8 +283,8 @@ namespace align
 		using namespace engabra;
 		// exact pair - as vector duals of bivector pair
 		ExactPair<g3::Vector> const exactVecPair
-			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(exactBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
@@ -309,8 +309,8 @@ namespace align
 		using namespace engabra;
 		// close pair- as vector duals of bivector pair
 		ClosePair<g3::Vector> const closeVecPair
-			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(closeBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
@@ -335,13 +335,13 @@ namespace align
 		using namespace engabra;
 		// exact pair - as vector duals of bivector pair
 		ExactPair<g3::Vector> const exactVecPair
-			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(exactBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.into()) }
 			);
 		// close pair- as vector duals of bivector pair
 		ClosePair<g3::Vector> const closeVecPair
-			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(closeBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
@@ -360,8 +360,8 @@ namespace align
 	{
 		using namespace engabra;
 
-		g3::Vector const & fromPnt = deltaPair.fromDir();
-		g3::Vector const & intoPnt = deltaPair.intoDir();
+		g3::Vector const & fromPnt = deltaPair.from();
+		g3::Vector const & intoPnt = deltaPair.into();
 
 		Attitude const attFromWrtInto{ inverse(attIntoWrtFrom) };
 		g3::Vector const loc{ fromPnt - attFromWrtInto(intoPnt) };

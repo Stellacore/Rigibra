@@ -47,90 +47,90 @@ namespace align
 {
 
 	//! A directional element to be as close as possible after alignment.
-	template <typename DirType>
+	template <typename VecBivType>
 	struct From
 	{
-		DirType const theDir{};
+		VecBivType const theItem{};
 
 	}; // From
 
 	//! A directional element to be as close as possible after alignment.
-	template <typename DirType>
+	template <typename VecBivType>
 	struct Into
 	{
-		DirType const theDir{};
+		VecBivType const theItem{};
 
 	}; // Into
 
 	//! A pair of corresponding direction elements (Vectors,Bivectors)
-	template <typename DirType>
-	struct DirPairFromInto
+	template <typename VecBivType>
+	struct PairFromInto
 	{
-		From<DirType> const theFrom{};
-		Into<DirType> const theInto{};
+		From<VecBivType> const theFrom{};
+		Into<VecBivType> const theInto{};
 
 		inline
-		DirType
-		fromDir
+		VecBivType
+		from
 			() const
 		{
-			return theFrom.theDir;
+			return theFrom.theItem;
 		}
 
 		inline
-		DirType
-		intoDir
+		VecBivType
+		into
 			() const
 		{
-			return theInto.theDir;
+			return theInto.theItem;
 		}
 
-	}; // DirPairFromInto
+	}; // PairFromInto
 
 	//! A directional element that will be *exactly* coincident after alignment.
-	template <typename DirType>
-	struct ExactPair : public DirPairFromInto<DirType>
+	template <typename VecBivType>
+	struct ExactPair : public PairFromInto<VecBivType>
 	{
 		inline
 		explicit
 		ExactPair
-			( From<DirType> const & from
-			, Into<DirType> const & into
+			( From<VecBivType> const & from
+			, Into<VecBivType> const & into
 			)
-			: DirPairFromInto<DirType>{ from, into }
+			: PairFromInto<VecBivType>{ from, into }
 		{ }
 
 		inline
 		explicit
 		ExactPair
-			( Into<DirType> const & into
-			, From<DirType> const & from
+			( Into<VecBivType> const & into
+			, From<VecBivType> const & from
 			)
-			: DirPairFromInto<DirType>{ from, into }
+			: PairFromInto<VecBivType>{ from, into }
 		{ }
 
 	}; // ExactPair
 
 	//! A directional element to be as close as possible after alignment.
-	template <typename DirType>
-	struct ClosePair : public DirPairFromInto<DirType>
+	template <typename VecBivType>
+	struct ClosePair : public PairFromInto<VecBivType>
 	{
 		inline
 		explicit
 		ClosePair
-			( From<DirType> const & from
-			, Into<DirType> const & into
+			( From<VecBivType> const & from
+			, Into<VecBivType> const & into
 			)
-			: DirPairFromInto<DirType>{ from, into }
+			: PairFromInto<VecBivType>{ from, into }
 		{ }
 
 		inline
 		explicit
 		ClosePair
-			( Into<DirType> const & into
-			, From<DirType> const & from
+			( Into<VecBivType> const & into
+			, From<VecBivType> const & from
 			)
-			: DirPairFromInto<DirType>{ from, into }
+			: PairFromInto<VecBivType>{ from, into }
 		{ }
 
 	}; // ClosePair
@@ -152,7 +152,7 @@ namespace
 		, rigibra::align::From<Type> const & from
 		)
 	{
-		ostrm << from.theDir;
+		ostrm << from();
 		return ostrm;
 	}
 
@@ -164,7 +164,7 @@ namespace
 		, rigibra::align::Into<Type> const & into
 		)
 	{
-		ostrm << into.theDir;
+		ostrm << into();
 		return ostrm;
 	}
 
@@ -173,7 +173,7 @@ namespace
 	std::ostream &
 	operator<<
 		( std::ostream & ostrm
-		, rigibra::align::DirPairFromInto<Type> const & pair
+		, rigibra::align::PairFromInto<Type> const & pair
 		)
 	{
 		std::ostringstream oss;

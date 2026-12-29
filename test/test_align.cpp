@@ -336,22 +336,22 @@ namespace
 
 		// use dual transforms to convert between representations
 		ExactPair<g3::BiVector> const exactBivPair
-			( From<g3::BiVector>{ g3::dual(exactVecPair.fromDir()) }
-			, Into<g3::BiVector>{ g3::dual(exactVecPair.intoDir()) }
+			( From<g3::BiVector>{ g3::dual(exactVecPair.from()) }
+			, Into<g3::BiVector>{ g3::dual(exactVecPair.into()) }
 			);
 		ClosePair<g3::BiVector> const closeBivPair
-			( From<g3::BiVector>{ g3::dual(closeVecPair.fromDir()) }
-			, Into<g3::BiVector>{ g3::dual(closeVecPair.intoDir()) }
+			( From<g3::BiVector>{ g3::dual(closeVecPair.from()) }
+			, Into<g3::BiVector>{ g3::dual(closeVecPair.into()) }
 			);
 
 		/*
 		std::cout << '\n';
-		std::cout << "exactFrom: " << exactVecPair.fromDir() << '\n';
-		std::cout << "exactInto: " << exactVecPair.intoDir() << '\n';
-		std::cout << "  attInto: " << expAtt(exactVecPair.fromDir()) << '\n';
-		std::cout << "closeFrom: " << closeVecPair.fromDir() << '\n';
-		std::cout << "closeInto: " << closeVecPair.intoDir() << '\n';
-		std::cout << "  attInto: " << expAtt(closeVecPair.fromDir()) << '\n';
+		std::cout << "exactFrom: " << exactVecPair.from() << '\n';
+		std::cout << "exactInto: " << exactVecPair.into() << '\n';
+		std::cout << "  attInto: " << expAtt(exactVecPair.from()) << '\n';
+		std::cout << "closeFrom: " << closeVecPair.from() << '\n';
+		std::cout << "closeInto: " << closeVecPair.into() << '\n';
+		std::cout << "  attInto: " << expAtt(closeVecPair.from()) << '\n';
 		*/
 
 		// get alignment attitude for each representation
