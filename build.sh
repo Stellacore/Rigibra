@@ -25,4 +25,6 @@ cmake \
 
 exit
 
+CC=/usr/bin/clang CXX=/usr/bin/clang++ \
+ cmake --build . --verbose --target all \
  -G "Unix Makefiles" \
