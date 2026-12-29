@@ -30,7 +30,7 @@
 cmake_minimum_required(VERSION 3.30)
 
 set(theProjName "Rigibra")
-set(theProjVersion "0.1.1")  # set based on features, updates and patches
+set(theProjVersion "0.2.0")
 set(theProjLibName Rigibra)
 set(theProjHdrName RigibraHeaders)
 set(theProjTitle "Rigibra - RIGId body algeBRA package")
@@ -94,7 +94,6 @@ set(BUILD_FLAGS_FOR_GCC
 	-pedantic-errors
 	#
 	-fmax-errors=1  # keep template error message generation under control
-	-Wno-psabi  # work around bug in -std=c++17 at GCC 10.1
 	)
 set(BUILD_FLAGS_FOR_VISUAL
 	""
