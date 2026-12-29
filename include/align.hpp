@@ -35,11 +35,13 @@ Example:
 
 
 #include <alignType.hpp>
+#include <func.hpp>
 #include <type.hpp>
 
 #include <Engabra>
 
 #include <limits>
+#include <span>
 
 
 namespace rigibra
@@ -241,11 +243,11 @@ namespace align
 		using namespace engabra;
 
 		// exact pair
-		g3::Vector const xDir{ g3::direction(exactVecPair.fromDir()) };
-		g3::Vector const aDir{ g3::direction(exactVecPair.intoDir()) };
+		g3::Vector const xDir{ g3::direction(exactVecPair.from()) };
+		g3::Vector const aDir{ g3::direction(exactVecPair.into()) };
 		// close pair
-		g3::Vector const yDir{ g3::direction(closeVecPair.fromDir()) };
-		g3::Vector const bDir{ g3::direction(closeVecPair.intoDir()) };
+		g3::Vector const yDir{ g3::direction(closeVecPair.from()) };
+		g3::Vector const bDir{ g3::direction(closeVecPair.into()) };
 
 		// compute first spinor to align {a,x}
 		g3::Spinor const spinQ{ spinorShortPathFromInto(xDir, aDir) };
@@ -281,8 +283,8 @@ namespace align
 		using namespace engabra;
 		// exact pair - as vector duals of bivector pair
 		ExactPair<g3::Vector> const exactVecPair
-			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(exactBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
@@ -307,8 +309,8 @@ namespace align
 		using namespace engabra;
 		// close pair- as vector duals of bivector pair
 		ClosePair<g3::Vector> const closeVecPair
-			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(closeBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
@@ -333,17 +335,149 @@ namespace align
 		using namespace engabra;
 		// exact pair - as vector duals of bivector pair
 		ExactPair<g3::Vector> const exactVecPair
-			( From<g3::Vector>{ g3::dual(exactBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(exactBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(exactBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(exactBivPair.into()) }
 			);
 		// close pair- as vector duals of bivector pair
 		ClosePair<g3::Vector> const closeVecPair
-			( From<g3::Vector>{ g3::dual(closeBivPair.fromDir()) }
-			, Into<g3::Vector>{ g3::dual(closeBivPair.intoDir()) }
+			( From<g3::Vector>{ g3::dual(closeBivPair.from()) }
+			, Into<g3::Vector>{ g3::dual(closeBivPair.into()) }
 			);
 		// then utilize the vector-pair, vector-pair alignment function
 		using g3::Vector;
 		return attitudeBetween<Vector, Vector>(exactVecPair, closeVecPair);
+	}
+
+	/*! \brief Determine the offset between point collections.
+	 *
+	 */
+	inline
+	Location
+	locationBetween
+		( ExactPair<engabra::g3::Vector> const & deltaPair
+		, Attitude const & attIntoWrtFrom
+		)
+	{
+		using namespace engabra;
+
+		g3::Vector const & fromPnt = deltaPair.from();
+		g3::Vector const & intoPnt = deltaPair.into();
+
+		Attitude const attFromWrtInto{ inverse(attIntoWrtFrom) };
+		g3::Vector const loc{ fromPnt - attFromWrtInto(intoPnt) };
+
+		return loc;
+	}
+
+	/*! \brief Transformation between two sets of points.
+	 *
+	 * The offset (Location) is determined such that the centroids of
+	 * the two collections of points will be coincident after transformation.
+	 * The alignment (Attitude) is determined such that:
+	 * \arg the plane of the from points transforms into the plane of
+	 *      the into points.
+	 * \arg the direction from the first point in each collection toward
+	 *      the respective centroid aligns after transformation.
+	 */
+	inline
+	Transform
+	transformBetweenFromInto
+		( std::span<engabra::g3::Vector const> const & fromPnts
+		, std::span<engabra::g3::Vector const> const & intoPnts
+		)
+	{
+		Transform xform{};
+
+		//! Centroid and plane and a unique azimuth for three points
+		struct ConfigPnt3
+		{
+			engabra::g3::Vector const theCenter{};
+			engabra::g3::BiVector const thePlane{};
+			engabra::g3::Vector const theAzim{};
+
+			//! Construct from three points
+			inline
+			static
+			ConfigPnt3
+			from
+				( std::span<engabra::g3::Vector const> const & pnts
+				)
+			{
+				using namespace engabra;
+				g3::Vector center{};
+				g3::BiVector plane{};
+				g3::Vector azim{};
+				if (2u < pnts.size())
+				{
+					center = (1./3.) * (pnts[0] + pnts[1] + pnts[2]);
+					g3::Vector const edge01{ pnts[1] - pnts[0] };
+					g3::Vector const edge02{ pnts[2] - pnts[0] };
+					plane = g3::wedgeBiv(edge01, edge02);
+					azim = center - pnts[0];
+				}
+				return ConfigPnt3{ center, plane, azim};
+			}
+
+			//! True if members are not null
+			inline
+			bool
+			isValid
+				() const
+			{
+				return engabra::g3::isValid(thePlane); // should be sufficient
+			}
+
+			//! True if isValid() and the plane and the azimuth are not zero.
+			inline
+			bool
+			isDefined
+				() const
+			{
+				bool okay{ false };
+				if (isValid())
+				{
+					using namespace engabra::g3;
+					okay
+						=  (! nearlyEquals(thePlane, zero<BiVector>()) )
+						&& (! nearlyEquals(theAzim, zero<Vector>()) )
+						;
+				}
+				return okay;
+			}
+
+		}; // ConfigPnt3
+
+		ConfigPnt3 const fromConfig{ ConfigPnt3::from(fromPnts) };
+		ConfigPnt3 const intoConfig{ ConfigPnt3::from(intoPnts) };
+
+		if (fromConfig.isDefined() && intoConfig.isDefined())
+		{
+			using namespace engabra;
+
+			// align the bivector planes exactly
+			ExactPair<g3::BiVector> const exactPair
+				{ From<g3::BiVector>{ fromConfig.thePlane }
+				, Into<g3::BiVector>{ intoConfig.thePlane }
+				};
+
+			// align the azimuth closely (shold be exact since in the plane)
+			ClosePair<g3::Vector> const closePair
+				{ From<g3::Vector>{ fromConfig.theAzim }
+				, Into<g3::Vector>{ intoConfig.theAzim }
+				};
+
+			ExactPair<g3::Vector> const deltaPair
+				{ From<g3::Vector>{ fromConfig.theCenter }
+				, Into<g3::Vector>{ intoConfig.theCenter }
+				};
+
+			// compute fit alignment and offset
+			Attitude const att{ attitudeBetween(exactPair, closePair) };
+			Location const loc{ locationBetween(deltaPair, att) };
+			xform = Transform{ loc, att };
+		}
+
+		return xform;
 	}
 
 
