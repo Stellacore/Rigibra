@@ -46,14 +46,14 @@ namespace rigibra
 
 	/*! \brief Physically meaningful 3D angle (size and plane of rotation).
 	 *
-	 * This class exists to provide type safety and mitigate confusion
+	 * This struct exists to provide type safety and mitigate confusion
 	 * working with different angle interpreations. A primary use of
-	 * this class is providing type-safe interaction with Attitude
+	 * this struct is providing type-safe interaction with Attitude
 	 * instances.
 	 *
-	 * Notably this class provides a distinction from SpinAngle.
+	 * Notably this struct provides a distinction from SpinAngle.
 	 * This PhysAngle type is generally most useful at the application
-	 * level and for data i/o, compared with the SpinAngle class that
+	 * level and for data i/o, compared with the SpinAngle struct that
 	 * is most useful in mathematical contexts. The PhysAngle has the
 	 * same direction, but twice the magnitude as corresponding SpinAngle.
 	 *
@@ -98,12 +98,12 @@ namespace rigibra
 
 	/*! \brief Mathematically convenient 3D angle (size and plane of rotation).
 	 *
-	 * This class exists to provide type safety and mitigate confusion
+	 * This struct exists to provide type safety and mitigate confusion
 	 * working with different angle interpreations. A primary use of
-	 * this class is providing type-safe interaction with Attitude
+	 * this struct is providing type-safe interaction with Attitude
 	 * instances.
 	 *
-	 * Notably this class provides a distinction from PhysAngle.
+	 * Notably this struct provides a distinction from PhysAngle.
 	 * This SpinAngle type is generally most useful for mathematical
 	 * contexts and internal implementations. The Spinangle has the
 	 * same direction but have the magnitude as corresponding PhysAngle.
@@ -154,8 +154,11 @@ namespace rigibra
 	 * the body coordinate frame. I.e., by example:
 	 * \snippet test_type.cpp DoxyExampleChirality
 	 */
-	class Attitude
+	struct Attitude
 	{
+
+	private:
+
 		/*! \brief Spinor passive convention body wrt reference.
 		 *
 		 * Convention is:
@@ -199,7 +202,7 @@ namespace rigibra
 		 *       rotations with arbitrarily large magnitudes (e.g. for
 		 *       use in continuous tracking of a dynamic system).
 		 *
-		 * To constuct with spin angle limited to principal range - having
+		 * To construct with spin angle limited to principal range - having
 		 * spinor angle magnitude in the closed range [0,pi/2], construct
 		 * as, e.g.:
 		 * \verbatim
@@ -325,7 +328,7 @@ namespace rigibra
 	{
 		/*! \brief Location of body expressed in reference system.
 		 */
-		engabra::g3::Vector theLoc{ engabra::g3::null<engabra::g3::Vector>() };
+		Location theLoc{ engabra::g3::null<engabra::g3::Vector>() };
 
 		/*! \brief Attitude of body with respect to reference frame.
 		 */

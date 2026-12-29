@@ -41,7 +41,7 @@ Example:
 namespace rigibra
 {
 
-	//! Inverse Attitude (such that return*fwd = identity)
+	//! Inverse Attitude (such that result*fwd = identity)
 	inline
 	Attitude
 	inverse
@@ -54,7 +54,7 @@ namespace rigibra
 		return Attitude(invSpinAngle);
 	}
 
-	//! Inverse Transformation (such that return*fwd = identity)
+	//! Inverse Transformation (such that result*fwd = identity)
 	inline
 	Transform
 	inverse
@@ -66,7 +66,7 @@ namespace rigibra
 		return Transform{ invLoc, invAtt };
 	}
 
-	//! Composition of two Attitudes: returns attBwX = attBwA * attAwX.
+	//! Composition of two Attitudes: result attBwX = attBwA * attAwX.
 	inline
 	Attitude
 	operator*
