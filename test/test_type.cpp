@@ -76,8 +76,10 @@ namespace
 		}
 
 		// check that identity instances are as expected
-		Location const expIdentLoc{ engabra::g3::Vector{ 0., 0., 0. } };
-		Attitude const expIdentAtt{ engabra::g3::Spinor{ 1., 0., 0., 0. } };
+		Location const expIdentLoc
+			{ engabra::g3::Vector{ 0., 0., 0. } };
+		Attitude const expIdentAtt
+			{ engabra::g3::Spinor{ { 1. }, { 0., 0., 0. } } };
 		Transform const expIdentXfm{ expIdentLoc, expIdentAtt };
 
 		if (! nearlyEquals(gotIdentLoc, expIdentLoc))
