@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_type_INCL_
-#define Rigibra_type_INCL_
+#pragma once
+
 
 /*! \file
 \brief Contains fundamental types for expressing rigid body orientations.
@@ -46,14 +46,16 @@ namespace rigibra
 
 	/*! \brief Physically meaningful 3D angle (size and plane of rotation).
 	 *
-	 * This class exists to provide type safety and mitigate confusion
+	 * This struct exists to provide type safety and mitigate confusion
 	 * working with different angle interpreations. A primary use of
-	 * this class is providing type-safe interaction with Attitude
+	 * this struct is providing type-safe interaction with Attitude
 	 * instances.
 	 *
-	 * Notably this class provides a distinction from SpinAngle.
-	 * This PhysAngle type is generally most
-	 * useful at the application level and for data i/o.
+	 * Notably this struct provides a distinction from SpinAngle.
+	 * This PhysAngle type is generally most useful at the application
+	 * level and for data i/o, compared with the SpinAngle struct that
+	 * is most useful in mathematical contexts. The PhysAngle has the
+	 * same direction, but twice the magnitude as corresponding SpinAngle.
 	 *
 	 * Interpretation
 	 * \snippet test_type.cpp DoxyExampleAngle
@@ -65,27 +67,53 @@ namespace rigibra
 		engabra::g3::BiVector theBiv
 			{engabra::g3::null<engabra::g3::BiVector>()};
 
+		//! PhysAngle with magnitude in closed range [0,pi].
+		inline
+		static
+		PhysAngle
+		principal
+			( PhysAngle const & inAngle
+			)
+		{
+			using namespace engabra;
+			g3::BiVector const & inBiv = inAngle.theBiv;
+			g3::BiVector outBiv{ inBiv };
+			double const inMag{ g3::magnitude(inBiv) };
+			if (g3::pi < inMag)
+			{
+				g3::BiVector const inDir{ g3::direction(inBiv) };
+				// outMag = std::atan2(std::sin(outMag), std::cos(outMag));
+				double outMag{ inMag };
+				while (g3::pi < outMag)
+				{
+					outMag -= g3::turnFull;
+				}
+				outBiv = outMag * inDir;
+			}
+
+			return PhysAngle{ outBiv };
+		}
+
 	}; // PhysAngle
 
 	/*! \brief Mathematically convenient 3D angle (size and plane of rotation).
 	 *
-	 * This class exists to provide type safety and mitigate confusion
+	 * This struct exists to provide type safety and mitigate confusion
 	 * working with different angle interpreations. A primary use of
-	 * this class is providing type-safe interaction with Attitude
+	 * this struct is providing type-safe interaction with Attitude
 	 * instances.
 	 *
-	 * Notably this class provides a distinction from PhysAngle.
-	 * This SpinAngle type is generally most useful for internal
-	 * implementations and abstract mathematical relationships.
-	 *
-	 * The SpinAngle is one half the size of the corresponding PhysAngle.
+	 * Notably this struct provides a distinction from PhysAngle.
+	 * This SpinAngle type is generally most useful for mathematical
+	 * contexts and internal implementations. The Spinangle has the
+	 * same direction but have the magnitude as corresponding PhysAngle.
 	 *
 	 * Interpretation
 	 * \snippet test_type.cpp DoxyExampleAngle
 	 */
 	struct SpinAngle
 	{
-		//! 1/2 size and direction of physical rotation angle (default to null).
+		//! 1/2 size, same direction as PhysAngle (default to null).
 		engabra::g3::BiVector theBiv
 			{engabra::g3::null<engabra::g3::BiVector>()};
 
@@ -100,7 +128,19 @@ namespace rigibra
 			return SpinAngle{ engabra::g3::logG2(spin).theBiv };
 		}
 
-	}; // PhysAngle
+		//! SpinAngle with magnitude in closed range [-pi/2, pi/2].
+		inline
+		static
+		SpinAngle
+		principal
+			( SpinAngle const & inAngle
+			)
+		{
+			PhysAngle const physAngle{ 2. * inAngle.theBiv };
+			return SpinAngle{.5 * PhysAngle::principal(physAngle).theBiv };
+		}
+
+	}; // SpinAngle
 
 
 	/*! \brief Attitude of body frame with respect to reference frame.
@@ -114,8 +154,11 @@ namespace rigibra
 	 * the body coordinate frame. I.e., by example:
 	 * \snippet test_type.cpp DoxyExampleChirality
 	 */
-	class Attitude
+	struct Attitude
 	{
+
+	private:
+
 		/*! \brief Spinor passive convention body wrt reference.
 		 *
 		 * Convention is:
@@ -141,7 +184,7 @@ namespace rigibra
 		explicit
 		Attitude
 			()
-			: theSpinAngle{ engabra::g3::null<engabra::g3::BiVector>() }
+			: Attitude(SpinAngle{ engabra::g3::null<engabra::g3::BiVector>() })
 		{ }
 
 		//! Construct attitude of body matching this physical angle.
@@ -150,10 +193,22 @@ namespace rigibra
 		Attitude
 			( PhysAngle const & physAngle
 			)
-			: theSpinAngle{ .5 * physAngle.theBiv }
+			: Attitude(SpinAngle{ .5 * physAngle.theBiv })
 		{ }
 
-		//! Construct attitude of body matching TWICE this.
+		/*! Construct attitude of body physically matching TWICE this spinAngle.
+		 *
+		 * NOTE: The spin angle is saved exactly as is. It can represent
+		 *       rotations with arbitrarily large magnitudes (e.g. for
+		 *       use in continuous tracking of a dynamic system).
+		 *
+		 * To construct with spin angle limited to principal range - having
+		 * spinor angle magnitude in the closed range [0,pi/2], construct
+		 * as, e.g.:
+		 * \verbatim
+		 * Attitude const att{ SpinAngle::principal(spinAngle) };
+		 * \endverbatim
+		 */
 		inline
 		explicit
 		Attitude
@@ -162,13 +217,23 @@ namespace rigibra
 			: theSpinAngle{ spinAngle }
 		{ }
 
-		//! Construct with SpinAngle extracted directly from this spinor.
+		/*! \brief Construct directly from a spinor
+		 *
+		 * The attitude is such that, for spinor, spinR, the constructed
+		 * attitude instance operates identical to the canonical rotation
+		 * formula. I.e.
+		 * \verbatim
+		 * Attitude const att(spinR);
+		 * y = att(x)
+		 * y = spinR * x * reverse(spinR)
+		 * \endverbatim
+		 */
 		inline
 		explicit
 		Attitude
 			( engabra::g3::Spinor const & spin
 			)
-			: theSpinAngle{ SpinAngle::from(spin) }
+			: Attitude(SpinAngle::from(spin))
 		{ }
 
 		//! True if this instance is not null
@@ -180,7 +245,7 @@ namespace rigibra
 			return engabra::g3::isValid(theSpinAngle.theBiv);
 		}
 
-		/*! Spinor representation of attitude
+		/*! \brief Spinor representation of attitude
 		 *
 		 * Convention is:
 		 * \arg x: is a vector in the reference frame (the domain)
@@ -195,7 +260,7 @@ namespace rigibra
 			return engabra::g3::exp(theSpinAngle.theBiv);
 		}
 
-		//! Spinor angle associated with the Attitude (half of physAngle());
+		//! Spinor angle associated with this Attitude (half of physAngle());
 		inline
 		SpinAngle const &
 		spinAngle
@@ -204,7 +269,7 @@ namespace rigibra
 			return theSpinAngle;
 		}
 
-		//! Physical angle associated with the Attitude (twice spinAngle()).
+		//! Physical angle associated with this Attitude (twice spinAngle()).
 		inline
 		PhysAngle
 		physAngle
@@ -213,7 +278,7 @@ namespace rigibra
 			return PhysAngle{ 2. * theSpinAngle.theBiv };
 		}
 
-		//! Expressed of vector in range(into) frame equiv to vecFrom in domain.
+		//! Express vector in range(into) frame equiv to vecFrom in domain.
 		inline
 		engabra::g3::Vector
 		operator()
@@ -222,10 +287,11 @@ namespace rigibra
 		{
 			using namespace engabra::g3;
 			// Note: this can be optimized - e.g. Create a FastAttitude
-			// class that constructs spinors (and/or grid matrices) for
+			// class that constructs spinors (and/or matrices) for
 			// subsequent use in transforming large quantities of data
 			Spinor const spin{ spinor() };
-			return (spin * vecFrom * reverse(spin)).theVec;
+			Vector const vecInto{ (spin * vecFrom * reverse(spin)).theVec };
+			return vecInto;
 		}
 
 	}; // Attitude
@@ -234,7 +300,7 @@ namespace rigibra
 	 *
 	 * Conventions include:
 	 * \arg Transformation represents the offset/attitude of the
-	 *      coordiante systems (passive transformation convention).
+	 *      coordinate systems (passive transformation convention).
 	 * \arg Transformation parameters are all expressed in the
 	 *      transformation domain (the reference coordinate system).
 	 * \arg Interpreation is that of actions performed on the body
@@ -248,7 +314,7 @@ namespace rigibra
 	 *         is translated (before being rotated).
 	 * \arg y: is the expression of the same vector as it is represented
 	 *         in the body frame (the transform range).
-	 * \arg y = theSpin * (x - t) * reverse(theSpin)
+	 * \arg y = theSpin * (x - t) * reverse(theSpin) = theAtt(x-t)
 	 *
 	 * Note: All internal data members have values expressed in the
 	 *       transformation domain (the reference coordiante system).
@@ -262,7 +328,7 @@ namespace rigibra
 	{
 		/*! \brief Location of body expressed in reference system.
 		 */
-		engabra::g3::Vector theLoc{ engabra::g3::null<engabra::g3::Vector>() };
+		Location theLoc{ engabra::g3::null<engabra::g3::Vector>() };
 
 		/*! \brief Attitude of body with respect to reference frame.
 		 */
@@ -281,7 +347,7 @@ namespace rigibra
 				);
 		}
 
-		//! Expressed of vector in range(into) frame equiv to vecFrom in domain.
+		//! Express vector in range(into) frame equiv to vecFrom in domain.
 		inline
 		engabra::g3::Vector
 		operator()
@@ -472,7 +538,9 @@ namespace
 		)
 	{
 		using namespace engabra::g3;
-		ostrm << physAngle.theBiv;
+		using namespace rigibra;
+		ostrm << physAngle.theBiv
+			<< "  principal: " << PhysAngle::principal(physAngle).theBiv;
 		return ostrm;
 	}
 
@@ -485,7 +553,9 @@ namespace
 		)
 	{
 		using namespace engabra::g3;
-		ostrm << spinAngle.theBiv;
+		using namespace rigibra;
+		ostrm << spinAngle.theBiv
+			<< "  principal: " << SpinAngle::principal(spinAngle).theBiv;
 		return ostrm;
 	}
 
@@ -498,7 +568,7 @@ namespace
 		, rigibra::Attitude const & att
 		)
 	{
-		ostrm << "physAngle: " << att.physAngle().theBiv;
+		ostrm << "physAngle: " << att.physAngle();
 		return ostrm;
 	}
 
@@ -519,4 +589,3 @@ namespace
 
 } // [anon]
 
-#endif // Rigibra_type_INCL_

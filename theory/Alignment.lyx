@@ -1,0 +1,2451 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass IEEEtran
+\use_default_options true
+\maintain_unincluded_children no
+\language english
+\language_package default
+\inputencoding auto-legacy
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblatex_bibstyle authoryear
+\biblatex_citestyle authoryear
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Title
+Establishing Alignment between Coordinate Frames
+\end_layout
+
+\begin_layout Author
+Stellacore Corporation
+\begin_inset Newline newline
+\end_inset
+
+Dave Knopp
+\end_layout
+
+\begin_layout Abstract
+This technical note describes a methodology and formulae for computing the alignment between two coordinate systems given corresponding direction information expressed in each frame.
+ The approach utilizes geometric algebra to derived closed form expressions for spinors that represent the relative alignment.
+\end_layout
+
+\begin_layout Keywords
+Rotation,
+ Direction,
+ Alignment,
+ Spinor,
+ Geometric Algebra
+\end_layout
+
+\begin_layout Standard
+\begin_inset Note Note
+status open
+
+\begin_layout Plain Layout
+TODO - add Bibliography:
+ GA,
+ Rigibra,
+ others?
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Introduction
+\end_layout
+
+\begin_layout Standard
+Given 
+\emph on
+unitary
+\emph default
+ directions,
+ 
+\begin_inset Formula $\left\{ a,b\right\} $
+\end_inset
+
+ in body frame,
+ and corresponding 
+\emph on
+unitary
+\emph default
+ directions,
+ 
+\begin_inset Formula $\left\{ x,y\right\} $
+\end_inset
+
+,
+ in reference system,
+ determine the rotation transformation,
+ represented by spinor,
+ 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ such that
+\begin_inset Formula 
+\begin{align*}
+a & =RxR^{\dag}\\
+b & \sim RzR^{\dag}
+\end{align*}
+
+\end_inset
+
+Where the 
+\begin_inset Quotes eld
+\end_inset
+
+
+\begin_inset Formula $\sim$
+\end_inset
+
+
+\begin_inset Quotes erd
+\end_inset
+
+ indicates that the secondary condition should be satisfied as closely as possible as described in the following.
+\end_layout
+
+\begin_layout Standard
+The mathematics of Geometric Algebra (GA) are utilized within this technical note.
+ A concise introduction to GA may be found in the first five chapters of Hestenes' seminal book
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand cite
+key "HestenesNFCM"
+literal "false"
+
+\end_inset
+
+.
+ Several of basic operations and relationships are summarized in Appendices 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:Standard-Vector-Properties"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:Spinors"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ and 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:Vector-Product-Grades"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Details of the rotation convention are described in Appendix
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:Rotation-Convention"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Application Example
+\end_layout
+
+\begin_layout Standard
+For example,
+ consider orienting a smart device in space.
+ The local reference coordinate system (e.g.
+ for a room,
+ or a map,
+ etc) may be associated with the direction of acceleration due to gravity (e.g.
+ an 
+\begin_inset Quotes eld
+\end_inset
+
+up
+\begin_inset Quotes erd
+\end_inset
+
+ direction),
+ and a direction of the ambient environment's magnetic field (e.g.
+ a 
+\begin_inset Quotes eld
+\end_inset
+
+north
+\begin_inset Quotes erd
+\end_inset
+
+ direction).
+ Identify these with vectors,
+ 
+\begin_inset Formula $u$
+\end_inset
+
+ and 
+\begin_inset Formula $n$
+\end_inset
+
+,
+ (both expressed in the reference frame) respectively.
+ Assume the smart device has sensors that measure linear acceleration associated with direction,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ and a magnetic field direction,
+ 
+\begin_inset Formula $m$
+\end_inset
+
+,
+ (both expressed in the device's body frame).
+\end_layout
+
+\begin_layout Standard
+Realizing that the magnetic data are typically less reliable than geometric acceleration data,
+ it may be desirable to compute an alignment (of the body frame with respect to the reference frame) that makes the acceleration data align exactly,
+ while the magnetic data align as best possible without disrupting the gravity alignment.
+ In this case,
+ it is desirable to compute an alignment transform which aligns the vector pair,
+ 
+\begin_inset Formula $\left\{ u,a\right\} $
+\end_inset
+
+,
+ exactly while aligning the vector pair,
+ 
+\begin_inset Formula $\left\{ n,m\right\} $
+\end_inset
+
+,
+ as best as possible.
+ In practice,
+ this means that the first pair specifies a standard 
+\begin_inset Quotes eld
+\end_inset
+
+leveling
+\begin_inset Quotes erd
+\end_inset
+
+ operation,
+ while the second pair specifies an azimuth alignment that does not disrupt the level condition.
+\end_layout
+
+\begin_layout Subsection
+\begin_inset Quotes eld
+\end_inset
+
+Exact
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+Close
+\begin_inset Quotes erd
+\end_inset
+
+ Alignments
+\end_layout
+
+\begin_layout Standard
+Given two pairs of three dimensional directions (e.g.
+ two pairs of vectors,
+ two pairs of bivectors,
+ etc),
+ the alignment problem is over determined.
+ To address this,
+ it is convenient to separate the alignment problem into two specific conditions:
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Quotes eld
+\end_inset
+
+Exact
+\begin_inset Quotes erd
+\end_inset
+
+:
+ One mathematical condition is imposed that is associated with a theoretically exact and perfect alignment result.
+\end_layout
+
+\begin_layout Itemize
+\begin_inset Quotes eld
+\end_inset
+
+Close
+\begin_inset Quotes erd
+\end_inset
+
+:
+ A second mathematical condition is imposed that produces a 
+\begin_inset Quotes eld
+\end_inset
+
+best possible
+\begin_inset Quotes erd
+\end_inset
+
+ alignment result.
+\end_layout
+
+\begin_layout Standard
+The algebraic expressions for these two conditions can vary depending on specific direction data available.
+\end_layout
+
+\begin_layout Standard
+For example,
+ with two pairs of vector directions,
+ the exact condition could be that a rotation should transform direction,
+ 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ exactly into direction,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ while transforming direction,
+ 
+\begin_inset Formula $y$
+\end_inset
+
+,
+ into a direction that may not align exactly with,
+ 
+\begin_inset Formula $b$
+\end_inset
+
+,
+ but is a close as possible to the direction,
+ 
+\begin_inset Formula $b$
+\end_inset
+
+,
+ while keeping 
+\begin_inset Formula $\left\{ x,a\right\} $
+\end_inset
+
+ exactly aligned.
+ Alternatively,
+ one might seek a rotation,
+ that transforms the direction of the bivector,
+ 
+\begin_inset Formula $x\wedge y$
+\end_inset
+
+,
+ exactly into the direction of bivector,
+ 
+\begin_inset Formula $a\wedge b$
+\end_inset
+
+,
+ and then enforcing a secondary 
+\begin_inset Quotes eld
+\end_inset
+
+close
+\begin_inset Quotes erd
+\end_inset
+
+ condition in which the rotated vector direction,
+ 
+\begin_inset Formula $z$
+\end_inset
+
+,
+ comes as close to a vector direction,
+ 
+\begin_inset Formula $c$
+\end_inset
+
+,
+ while keeping the two bivectors aligned exactly.
+\end_layout
+
+\begin_layout Subsection
+Alignment to Pairs of Vectors
+\end_layout
+
+\begin_layout Standard
+Consider the case of aligning two pairs of unitary direction vectors such that the directions,
+ 
+\begin_inset Formula $\left\{ x,y\right\} $
+\end_inset
+
+,
+ transform into directions,
+ 
+\begin_inset Formula $\left\{ a,b\right\} $
+\end_inset
+
+,
+ respectively such that 
+\begin_inset Formula $x$
+\end_inset
+
+ will transform exactly into 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ while 
+\begin_inset Formula $y$
+\end_inset
+
+ will transform as closely as possible into 
+\begin_inset Formula $b$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+For a specific application,
+ 
+\begin_inset Formula $\left\{ x,y\right\} $
+\end_inset
+
+ might be a pair of direction vectors expressed in a reference coordinate frame (e.g.
+ basis vectors of a local physical coordinate system),
+ while 
+\begin_inset Formula $\left\{ a,b\right\} $
+\end_inset
+
+ are the corresponding directions expressed in some body frame (e.g.
+ measured by sensors on the body).
+\end_layout
+
+\begin_layout Standard
+The problem at hand is to determine the alignment attitude of the body frame with respect to the reference frame as represented by a unitary spinor,
+ 
+\begin_inset Formula $R$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Alignment to Other Direction Types
+\end_layout
+
+\begin_layout Standard
+In three dimensional (3D) space,
+ geometric provides two grades that represent three dimensional directions.
+ (The remaining two grades,
+ scalars and trivectors,
+ are one dimensional entities).
+ The two directed grades are vectors,
+ associated with directed lines,
+ and bivectors,
+ associated with directed planes.
+\end_layout
+
+\begin_layout Standard
+In 3D space,
+ these directed elements are dual to each other.
+ I.e.
+ for arbitrary vector,
+ 
+\begin_inset Formula $v$
+\end_inset
+
+,
+ there is a dual bivector,
+ 
+\begin_inset Formula $V$
+\end_inset
+
+,
+ defined as
+\begin_inset Formula 
+\[
+V=\mathcal{I}v
+\]
+
+\end_inset
+
+where 
+\begin_inset Formula $\mathcal{I}$
+\end_inset
+
+ is the unit magnitude trivector defined as the product of any three orthonormal vectors,
+ e.g.
+ 
+\begin_inset Formula $\mathcal{I}=e_{1}e_{2}e_{3}$
+\end_inset
+
+ for a standard orthonormal basis,
+ 
+\begin_inset Formula $\left\{ e_{1},e_{2},e_{3}\right\} $
+\end_inset
+
+.
+ The vector dual of the bivector is obtained by multiplying the above equation by 
+\begin_inset Formula $\mathcal{I}$
+\end_inset
+
+,
+ (noting that 
+\begin_inset Formula $\mathcal{I}^{2}=-1$
+\end_inset
+
+),
+\begin_inset Formula 
+\[
+v=-\mathcal{I}V
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+This relationship can be exploited in order to implement all alignment computations in terms of pairs of vectors.
+ Support for alignment to combinations of bivector arguments is computed by computing the corresponding dual vector relationships,
+ and then computing alignment with the pair of vectors method.
+\end_layout
+
+\begin_layout Section
+Methodology
+\end_layout
+
+\begin_layout Subsection
+Exact Secondary Condition
+\end_layout
+
+\begin_layout Standard
+First convert the 
+\begin_inset Quotes eld
+\end_inset
+
+close
+\begin_inset Quotes erd
+\end_inset
+
+ condition into an explicit relationship that can satisfy an exact algebraic relationship.
+ This can be done be introducing (arbitrary magnitude) vectors,
+ 
+\begin_inset Formula $c=\left|c\right|\hat{c}$
+\end_inset
+
+,
+ and 
+\begin_inset Formula $z=\left|z\right|\hat{z}$
+\end_inset
+
+ to provide two exact alignment conditions,
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{align*}
+a & =RxR^{\dag}\\
+\hat{c} & =R\hat{z}R^{\dag}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+An obvious choice for 
+\begin_inset Formula $c$
+\end_inset
+
+ and 
+\begin_inset Formula $z$
+\end_inset
+
+ is that they align with directions perpendicular to directions,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ respectively.
+ This can be done by defining 
+\begin_inset Formula $c$
+\end_inset
+
+ to align with the direction of the rejection of 
+\begin_inset Formula $b$
+\end_inset
+
+ from 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ and to align 
+\begin_inset Formula $z$
+\end_inset
+
+ with the direction of the rejection of 
+\begin_inset Formula $y$
+\end_inset
+
+ from 
+\begin_inset Formula $x$
+\end_inset
+
+.
+ I.e.
+\begin_inset Formula 
+\begin{align*}
+c & =a\left(a\wedge b\right)=a\left\langle ab\right\rangle _{2}\\
+z & =x\left(x\wedge y\right)=x\left\langle xy\right\rangle _{2}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Because the secondary alignment condition is defined in terms of the respective directions,
+ 
+\begin_inset Formula $\hat{c}$
+\end_inset
+
+ and 
+\begin_inset Formula $\hat{z}$
+\end_inset
+
+,
+ the secondary rotation is only defined for
+\begin_inset Formula 
+\begin{align*}
+c & \ne0\\
+z & \ne0
+\end{align*}
+
+\end_inset
+
+I.e.
+ that 
+\begin_inset Formula $b\nparallel\pm a$
+\end_inset
+
+ and 
+\begin_inset Formula $y\nparallel\pm x$
+\end_inset
+
+ respectively.
+ This corresponds to the geometric condition that the 
+\begin_inset Quotes eld
+\end_inset
+
+exact
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+close
+\begin_inset Quotes erd
+\end_inset
+
+ vectors are linearly independent (not parallel nor anti parallel) in both the body frame range (
+\begin_inset Formula $a\ne\pm b$
+\end_inset
+
+) and the reference frame domain (
+\begin_inset Formula $x\ne\pm y$
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Subsection
+Two Sequential Rotations
+\end_layout
+
+\begin_layout Standard
+Decompose the spinor,
+ 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ into two spinors,
+ 
+\begin_inset Formula $Q$
+\end_inset
+
+ and 
+\begin_inset Formula $P$
+\end_inset
+
+,
+ that,
+ respectively,
+ represent a first,
+ and a second sequential rotation,
+\begin_inset Formula 
+\[
+R=PQ
+\]
+
+\end_inset
+
+such that
+\begin_inset Formula 
+\begin{align*}
+a & =PQxQ^{\dag}P^{\dagger}\\
+\hat{c} & =PQ\hat{z}Q^{\dag}P^{\dagger}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Distribute the three degrees of freedom in rotation 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ such that two of them are contained in 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ and one is contained in 
+\begin_inset Formula $P$
+\end_inset
+
+.
+ In particular,
+ restrict 
+\begin_inset Formula $P$
+\end_inset
+
+ such that it satisfies a 
+\begin_inset Quotes eld
+\end_inset
+
+fixed direction
+\begin_inset Quotes erd
+\end_inset
+
+ constraint in which the plane of rotation is fixed and only the size of the rotation angle is to be determined.
+ This removes two degrees of freedom from 
+\begin_inset Formula $P$
+\end_inset
+
+.
+ Restrict the primary rotation step,
+ 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ such that is satisfies a 
+\begin_inset Quotes eld
+\end_inset
+
+shortest path
+\begin_inset Quotes erd
+\end_inset
+
+ constraint.
+ This removes one degree of freedom from 
+\begin_inset Formula $Q$
+\end_inset
+
+.
+ Given the imposed constraint,
+ the total degrees of freedom in the product,
+ 
+\begin_inset Formula $R=PQ$
+\end_inset
+
+,
+ are the 
+\begin_inset Formula $\left(3-2=1\right)$
+\end_inset
+
+ associated with 
+\begin_inset Formula $P$
+\end_inset
+
+,
+ and the 
+\begin_inset Formula $\left(3-1=2\right)$
+\end_inset
+
+ associated with 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ for a total of 
+\begin_inset Formula $\left(1+2=3\right)$
+\end_inset
+
+ in 
+\begin_inset Formula $R$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+It is important that the two constraint conditions be independent,
+ which is indeed the case,
+ and is demonstrated below where 
+\begin_inset Formula $P$
+\end_inset
+
+ and 
+\begin_inset Formula $Q$
+\end_inset
+
+ represent rotations in orthogonal directions.
+\end_layout
+
+\begin_layout Subsubsection
+First Rotation Step
+\end_layout
+
+\begin_layout Standard
+Begin with the first alignment condition,
+ express in terms of the rotation sequence
+\begin_inset Formula 
+\[
+a=PQxQ^{\dagger}P^{\dagger}
+\]
+
+\end_inset
+
+Multiply from the right by 
+\begin_inset Formula $P^{\dagger}=P^{-1}$
+\end_inset
+
+,
+ and from the left by 
+\begin_inset Formula $P$
+\end_inset
+
+,
+ to obtain,
+\begin_inset Formula 
+\[
+P^{\dagger}aP=QxQ^{\dag}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Impose the 
+\begin_inset Quotes eld
+\end_inset
+
+fixed direction
+\begin_inset Quotes erd
+\end_inset
+
+ constraint on 
+\begin_inset Formula $P$
+\end_inset
+
+ by requiring that
+\begin_inset Formula 
+\[
+Pa=aP
+\]
+
+\end_inset
+
+This is the algebraic expression for requiring the rotation plane of 
+\begin_inset Formula $P$
+\end_inset
+
+ to be perpendicular to 
+\begin_inset Formula $a$
+\end_inset
+
+.In this case,
+\begin_inset Formula 
+\[
+P^{\dagger}aP=P^{\dagger}Pa=a
+\]
+
+\end_inset
+
+and the first rotation step must satisfy the simple rotation relationship,
+\begin_inset Formula 
+\[
+a=QxQ^{\dag}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+This represents an infinity of rotations.
+ However,
+ imposing the 
+\begin_inset Quotes eld
+\end_inset
+
+shortest path
+\begin_inset Quotes erd
+\end_inset
+
+ constraint on spinor,
+ 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ the solution can be obtained easily (ref Appendix
+\begin_inset space ~
+\end_inset
+
+TODO).
+\end_layout
+
+\begin_layout Standard
+Define the mid direction unitary vector,
+ 
+\begin_inset Formula $m$
+\end_inset
+
+,
+ as
+\begin_inset Formula 
+\[
+m=\frac{a+x}{\left|a+x\right|}=\frac{a+x}{\sqrt{2\left(1+a\cdot x\right)}}
+\]
+
+\end_inset
+
+The spinor solution,
+\begin_inset Formula 
+\[
+\check{Q}=mx
+\]
+
+\end_inset
+
+produces rotation by twice the angle between directions,
+ 
+\begin_inset Formula $x$
+\end_inset
+
+ and 
+\begin_inset Formula $m$
+\end_inset
+
+,
+ such that 
+\begin_inset Formula $x$
+\end_inset
+
+ is rotated the full amount into direction,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+The solution may also be expressed in terms of the original directions,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ by direct substitution of the definition of 
+\begin_inset Formula $m$
+\end_inset
+
+,
+ into the expression for 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+\check{Q}=mx=\frac{ax+xx}{\left|a+x\right|}=\frac{ax+1}{\sqrt{2\left(1+a\cdot x\right)}}
+\]
+
+\end_inset
+
+Demonstrating that the solution exists as long as 
+\begin_inset Formula $a$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ are not oppositely directed,
+ such that 
+\begin_inset Formula $a\cdot x\ne-1$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Paragraph
+Special Case
+\end_layout
+
+\begin_layout Standard
+For the special case,
+ 
+\begin_inset Formula $a\cdot x=-1$
+\end_inset
+
+ (or numerically near to it),
+ the spinor,
+ 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ represents a physical rotation having angular size of 
+\begin_inset Formula $\pi$
+\end_inset
+
+ but with completely arbitrary direction.
+ I.e.
+ Any half turn rotation in a plane oriented in 
+\emph on
+any
+\emph default
+ direction that contains both,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ is a 
+\begin_inset Quotes eld
+\end_inset
+
+shortest path
+\begin_inset Quotes erd
+\end_inset
+
+ rotation.
+ In practice,
+ this is easily addressed by picking 
+\emph on
+any
+\emph default
+ arbitrary vector,
+ 
+\begin_inset Formula $m_{\perp}$
+\end_inset
+
+,
+ perpendicular to 
+\begin_inset Formula $a$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ such that 
+\begin_inset Formula $m_{\perp}\cdot a=0$
+\end_inset
+
+,
+ then define the solution spinor,
+ 
+\begin_inset Formula $\check{Q}$
+\end_inset
+
+,
+ via
+\begin_inset Formula 
+\[
+\check{Q}=m_{\perp}x
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Second Rotation Step
+\end_layout
+
+\begin_layout Standard
+Since the rotation steps are sequential,
+ the secondary rotation operates on the results of the first one.
+ Consider this for the rejection correspondence between 
+\begin_inset Formula $c$
+\end_inset
+
+ and 
+\begin_inset Formula $z$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+c=PQzQ^{\dagger}P^{\dagger}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+For notation clarity,
+ introduce temporary vector,
+ 
+\begin_inset Formula $t$
+\end_inset
+
+,
+ defined as
+\begin_inset Formula 
+\[
+t\equiv QzQ^{\dag}
+\]
+
+\end_inset
+
+
+\begin_inset Note Comment
+status collapsed
+
+\begin_layout Plain Layout
+This can be expanded in terms of the definition of 
+\begin_inset Formula $z$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+t=Qx\left(x\wedge y\right)Q^{\dag}
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=\frac{1}{2}Qx\left(xy-yx\right)Q^{\dag}
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=\frac{1}{2}Q\left(y-xyx\right)Q^{\dag}
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=\frac{1}{2}\left(QyQ^{\dag}-QxQ^{\dag}QyQ^{\dag}QxQ^{\dag}\right)
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=\frac{1}{2}\left(QyQ^{\dag}-aQyQ^{\dag}a\right)
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=\frac{1}{2}a\left(aQyQ^{\dag}-QyQ^{\dag}a\right)
+\]
+
+\end_inset
+
+
+\begin_inset Formula 
+\[
+t=a\left(a\wedge\left(QyQ^{\dag}\right)\right)
+\]
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+Such that
+\begin_inset Formula 
+\[
+c=PtP^{\dag}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Since the primary rotation associated with 
+\begin_inset Formula $Q$
+\end_inset
+
+,
+ transforms 
+\begin_inset Formula $x$
+\end_inset
+
+ into alignment with 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ it also transforms the plane perpendicular to 
+\begin_inset Formula $x$
+\end_inset
+
+ into alignment with the plane perpendicular to 
+\begin_inset Formula $a$
+\end_inset
+
+.
+ Since 
+\begin_inset Formula $z\perp x$
+\end_inset
+
+ (by construction),
+ this means that its transformed value,
+ 
+\begin_inset Formula $t$
+\end_inset
+
+,
+ ends up in a plane perpendicular to 
+\begin_inset Formula $a$
+\end_inset
+
+.
+ Also,
+ 
+\begin_inset Formula $c\perp a$
+\end_inset
+
+ (by construction),
+ which means that 
+\begin_inset Formula $t$
+\end_inset
+
+ and 
+\begin_inset Formula $c$
+\end_inset
+
+ both lie in the plane orthogonal to 
+\begin_inset Formula $a$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Since both 
+\begin_inset Formula $t$
+\end_inset
+
+ and 
+\begin_inset Formula $c$
+\end_inset
+
+ are in plane orthogonal to 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ and the rotation associated with 
+\begin_inset Formula $P$
+\end_inset
+
+ is in this same plane,
+ rotation of 
+\begin_inset Formula $t$
+\end_inset
+
+ into 
+\begin_inset Formula $a$
+\end_inset
+
+ is via a shortest path rotation,
+ and the same method from above,
+ may be used to define the rotation in terms of the mid vector,
+ 
+\begin_inset Formula $n$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+n\equiv\frac{c+t}{\left|c+t\right|}=\frac{c+t}{\sqrt{2\left(1+c\cdot t\right)}}
+\]
+
+\end_inset
+
+With shortest path solution
+\begin_inset Formula 
+\[
+\check{P}=nt=\frac{nt+tt}{\left|n+t\right|}=\frac{nt+1}{\sqrt{2\left(1+n\cdot t\right)}}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+Special Case
+\end_layout
+
+\begin_layout Standard
+For the special case,
+ 
+\begin_inset Formula $n\cdot t=-1$
+\end_inset
+
+,
+ (or numerically near to it),
+ the spinor,
+ 
+\begin_inset Formula $P$
+\end_inset
+
+,
+ represents a half turn physical rotation of size 
+\begin_inset Formula $\pi$
+\end_inset
+
+ as is the situation with the special case for 
+\begin_inset Formula $Q$
+\end_inset
+
+ discussed above.
+ However,
+ for this secondary alignment step,
+ the direction of the spinor,
+ 
+\begin_inset Formula $P$
+\end_inset
+
+,
+ 
+\emph on
+is
+\emph default
+ known because the direction of the rotation plane is required to be orthogonal to direction,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+.
+ Therefore,
+ a solution value,
+ 
+\begin_inset Formula $\check{P}$
+\end_inset
+
+,
+ can be expressed directly in terms of the dual plane,
+ 
+\begin_inset Formula $\mathcal{I}a$
+\end_inset
+
+,
+ as
+\begin_inset Formula 
+\[
+\check{P}=e^{\frac{\pi}{2}\mathcal{I}a}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Full Composite Rotation
+\end_layout
+
+\begin_layout Standard
+The complete rotation,
+ represented by spinor,
+ 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ is simply the product of the second and first sequential rotations,
+\begin_inset Formula 
+\[
+\check{R}=\check{P}\check{Q}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Results
+\end_layout
+
+\begin_layout Subsection
+Preconditions
+\end_layout
+
+\begin_layout Enumerate
+Verify that 
+\begin_inset Formula $a\cdot b\ne\pm1$
+\end_inset
+
+ and 
+\begin_inset Formula $x\cdot y\ne\pm1$
+\end_inset
+
+,
+ such that an alignment is uniquely determined
+\end_layout
+
+\begin_layout Subsubsection
+Recipe 1
+\end_layout
+
+\begin_layout Standard
+A practical computation recipe is:
+\end_layout
+
+\begin_layout Enumerate
+Ensure all input vectors,
+ 
+\begin_inset Formula $a$
+\end_inset
+
+,
+ 
+\begin_inset Formula $b$
+\end_inset
+
+,
+ 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ and 
+\begin_inset Formula $y$
+\end_inset
+
+,
+ have unit magnitude
+\end_layout
+
+\begin_layout Enumerate
+Compute the first mid direction vector,
+ from 
+\begin_inset Quotes eld
+\end_inset
+
+exact
+\begin_inset Quotes erd
+\end_inset
+
+ correspondence pair
+\begin_inset Formula 
+\[
+m=\frac{a+x}{\sqrt{2\left(1+a\cdot x\right)}}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute the primary rotation spinor solution,
+ 
+\begin_inset Formula $\check{Q}$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+\check{Q}=\begin{cases}
+mx & a\cdot x\ne-1\\
+m_{\perp}x & a\cdot x=-1
+\end{cases}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute unit magnitude rejection vectors,
+ 
+\begin_inset Formula $c$
+\end_inset
+
+ and 
+\begin_inset Formula $z$
+\end_inset
+
+,
+\begin_inset Formula 
+\begin{align*}
+c & =a\frac{a\wedge b}{\left|a\wedge b\right|}\\
+z & =x\frac{x\wedge y}{\left|x\wedge y\right|}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Transform the reference domain rejection vector by the first rotation step
+\begin_inset Formula 
+\[
+t=\check{Q}z\check{Q}^{\dag}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute the second mid direction vector,
+ to satisfy the 
+\begin_inset Quotes eld
+\end_inset
+
+close
+\begin_inset Quotes erd
+\end_inset
+
+ correspondence pair
+\begin_inset Formula 
+\[
+n=\frac{c+t}{\sqrt{2\left(1+c\cdot t\right)}}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute the secondary rotation spinor solution,
+ 
+\begin_inset Formula $\check{P}$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+\check{P}=\begin{cases}
+nt & c\cdot t\ne-1\\
+e^{\frac{\pi}{2}\mathcal{I}a} & c\cdot t=-1
+\end{cases}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Form the full rotation spinor solution,
+ 
+\begin_inset Formula $\check{R}$
+\end_inset
+
+,
+\begin_inset Formula 
+\[
+\check{R}=\check{P}\check{Q}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Recipe 2
+\end_layout
+
+\begin_layout Standard
+Several of the steps in the preceding recipe can be combined and a portion of the intermediate normalization can be postponed by the following operations:
+\end_layout
+
+\begin_layout Enumerate
+Compute a 
+\emph on
+NOT
+\emph default
+ normalized primary rotation spinor solution,
+\begin_inset Formula 
+\[
+Q^{\prime}=\begin{cases}
+\left(a+x\right)x=ax+1 & a\cdot x\ne-1\\
+m_{\perp}x & a\cdot x=-1
+\end{cases}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute the normalized unitary rejection vectors,
+\begin_inset Formula 
+\begin{align*}
+c & =a\frac{a\wedge b}{\left|a\wedge b\right|}\\
+z & =x\frac{x\wedge y}{\left|x\wedge y\right|}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Apply the first rotation to the reference frame rejection direction,
+\begin_inset Formula 
+\[
+t=\check{Q}z\check{Q}^{\dag}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Compute a 
+\emph on
+NOT
+\emph default
+ normalized secondary rotation spinor solution,
+\begin_inset Formula 
+\[
+\check{P}^{\prime}=\begin{cases}
+\left(c+t\right)t=ct+1 & c\cdot t\ne-1\\
+e^{\frac{\pi}{2}\mathcal{I}a} & c\cdot t=-1
+\end{cases}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Combine the generalized (not unitary) solution spinors and the normalize the result.
+\begin_inset Formula 
+\begin{align*}
+\check{R}^{\prime} & =\check{P}^{\prime}\check{Q}^{\prime}\\
+\check{R} & =\frac{R}{\left|R\right|}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Observations and Conclusions
+\end_layout
+
+\begin_layout Standard
+The above algorithms are implemented in the Rigibra software package
+\begin_inset CommandInset citation
+LatexCommand cite
+key "Stellacore_Corporation_and_Knopp_Rigibra"
+literal "false"
+
+\end_inset
+
+,
+ in the rigibra::align namespace.
+\end_layout
+
+\begin_layout Section
+\start_of_appendix
+Appendices
+\end_layout
+
+\begin_layout Subsection
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:Standard-Vector-Properties"
+
+\end_inset
+
+Standard Vector Properties and Notation
+\end_layout
+
+\begin_layout Standard
+For any arbitrary vector,
+ 
+\begin_inset Formula $v$
+\end_inset
+
+,
+ its magnitude,
+ 
+\begin_inset Formula $\left|v\right|$
+\end_inset
+
+,
+ is defined as
+\begin_inset Formula 
+\[
+\left|v\right|\equiv\sqrt{v^{2}}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+For an arbitrary,
+ but non zero,
+ vector,
+ 
+\begin_inset Formula $v\ne0$
+\end_inset
+
+,
+ its unitary direction,
+ 
+\begin_inset Formula $\hat{v}$
+\end_inset
+
+,
+ is defined as
+\begin_inset Formula 
+\[
+\hat{v}\equiv\frac{v}{\left|v\right|}=\frac{v}{\sqrt{v^{2}}}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:Vector-Product-Grades"
+
+\end_inset
+
+Geometric Product of Two Vectors
+\end_layout
+
+\begin_layout Standard
+Consider the product of two vector,
+ 
+\begin_inset Formula $n$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{align*}
+nx & =\frac{1}{2}nx+\frac{1}{2}nx\\
+ & =\frac{1}{2}nx+\left(\frac{1}{2}xn-\frac{1}{2}xn\right)+\frac{1}{2}nx\\
+ & =\frac{1}{2}\left(nx+xn\right)+\frac{1}{2}\left(nx-xn\right)\\
+ & =n\cdot x+n\wedge x
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Product Grades
+\end_layout
+
+\begin_layout Standard
+This is the classic decomposition of the geometric (vector-vector) product into scalar and bivector grades.
+ This logic can be used to define the two product grades,
+\begin_inset Formula 
+\begin{align}
+n\cdot x & \equiv\frac{1}{2}\left(nx+xn\right)\label{eq:Def_dot}\\
+n\wedge x & \equiv\frac{1}{2}\left(nx-xn\right)\label{eq:Def_wedge}
+\end{align}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+The inner (dot) product responds to the portion of 
+\begin_inset Formula $n$
+\end_inset
+
+ that is parallel to 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ while the outer (wedge) product responds to the portion of 
+\begin_inset Formula $n$
+\end_inset
+
+ that is perpendicular to 
+\begin_inset Formula $x$
+\end_inset
+
+.
+ I.e.
+\begin_inset Formula 
+\[
+n_{\parallel}x=n_{\parallel}\cdot x+\cancelto{0}{n_{\parallel}\wedge x}
+\]
+
+\end_inset
+
+and
+\begin_inset Formula 
+\[
+n_{\perp}x=\cancelto{0}{n_{\perp}\cdot x}+n_{\perp}\wedge x
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Grade Magnitudes
+\end_layout
+
+\begin_layout Standard
+The magnitude of each term is
+\begin_inset Formula 
+\begin{align}
+\left|n\cdot x\right| & =\left|n\right|\left|x\right|\cos\psi\label{eq:cosPsi}\\
+\left|n\wedge x\right| & =\left|n\right|\left|x\right|\sin\psi\label{eq:sinPsi}
+\end{align}
+
+\end_inset
+
+where 
+\begin_inset Formula $\psi$
+\end_inset
+
+ is the angle between the two unitary directions,
+ 
+\begin_inset Formula $\hat{n}$
+\end_inset
+
+ and 
+\begin_inset Formula $\hat{x}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsubsection
+Product Reverse
+\end_layout
+
+\begin_layout Standard
+For the product of two vectors,
+ 
+\begin_inset Formula $nx$
+\end_inset
+
+,
+ the geometric reverse,
+ 
+\begin_inset Formula $\left(nx\right)^{\dag}$
+\end_inset
+
+,
+ is obtained by reversing the order of the factor as in,
+ 
+\begin_inset Formula $xn$
+\end_inset
+
+.
+ The reverse may be expressed in grade decomposition as,
+\begin_inset Formula 
+\[
+xn=x\cdot n+x\wedge n
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+It is apparent from defining equations 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "eq:Def_dot"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "eq:Def_wedge"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the dot product is symmetric under reversion while the wedge product is anti symmetric,
+ such that
+\begin_inset Formula 
+\begin{align*}
+x\cdot n & =n\cdot x\\
+x\wedge n & =-n\wedge x
+\end{align*}
+
+\end_inset
+
+Therefore,
+ the reverse may be expressed as
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{align*}
+\left(nx\right)^{\dag}=xn & =x\cdot n+x\wedge n\\
+ & =n\cdot x-n\wedge x
+\end{align*}
+
+\end_inset
+
+That is to say,
+ revision of the product is associated with negation of the bivector grade element.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "References"
+encoding "default"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:Spinors"
+
+\end_inset
+
+Spinors
+\end_layout
+
+\begin_layout Standard
+The product of two unit direction vectors,
+ 
+\begin_inset Formula $n$
+\end_inset
+
+ and 
+\begin_inset Formula $x$
+\end_inset
+
+,
+ with unit magnitude,
+ 
+\begin_inset Formula $n^{2}=x^{2}=1$
+\end_inset
+
+,
+ is a unitary spinor,
+ 
+\begin_inset Formula $S$
+\end_inset
+
+
+\begin_inset Formula 
+\[
+S=nx=e^{\frac{1}{2}\Theta}
+\]
+
+\end_inset
+
+The pure bivector grade angle,
+ 
+\begin_inset Formula $\Theta$
+\end_inset
+
+,
+ represents the physical rotation.
+ The magnitude,
+ 
+\begin_inset Formula $\left|\Theta\right|$
+\end_inset
+
+,
+ represents the angular size of the rotation (in radians),
+ and the direction,
+ 
+\begin_inset Formula $\hat{\Theta}$
+\end_inset
+
+,
+ represents the plane of rotation.
+\end_layout
+
+\begin_layout Standard
+Spinor,
+ 
+\begin_inset Formula $S$
+\end_inset
+
+,
+ has scalar and bivector grades.
+\begin_inset Formula 
+\[
+S=\left\langle S\right\rangle _{0}+\left\langle S\right\rangle _{2}=n\cdot x+n\wedge x
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+It is of unit magnitude,
+\begin_inset Formula 
+\begin{align*}
+SS^{\dag}=S^{\dag}S & =xnnx=x1x=x^{2}=1
+\end{align*}
+
+\end_inset
+
+with the reverse,
+ 
+\begin_inset Formula $S^{\dag}$
+\end_inset
+
+,
+ satisfying
+\begin_inset Formula 
+\[
+S^{\dag}=xn=\left\langle S\right\rangle _{0}-\left\langle S\right\rangle _{2}=e^{-\frac{1}{2}\Theta}
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:Rotation-Convention"
+
+\end_inset
+
+Rotation Convention
+\end_layout
+
+\begin_layout Standard
+The canonical rotation expression utilized herein has multiplication by the spinor itself from the left,
+ and multiplication by the spinor reverse from the right,
+ i.e.
+\begin_inset Formula 
+\[
+v^{\prime}=RvR^{\dag}
+\]
+
+\end_inset
+
+For the spinor defined in terms of bivector angle,
+ 
+\begin_inset Formula $A$
+\end_inset
+
+,
+ as
+\begin_inset Formula 
+\[
+R=e^{A}
+\]
+
+\end_inset
+
+the rotation formula represents a physical rotation of vector,
+ 
+\begin_inset Formula $v$
+\end_inset
+
+,
+ through twice this spinor angle,
+ 
+\begin_inset Formula $2A$
+\end_inset
+
+.
+ E.g.
+ the physical bivector angle 
+\begin_inset Formula $\Theta$
+\end_inset
+
+,
+ is related to the spinor angle 
+\begin_inset Formula $A$
+\end_inset
+
+ and spinor,
+ 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ via
+\begin_inset Formula 
+\begin{align*}
+A & =\frac{1}{2}\Theta\\
+\Theta & =2A\\
+R & =e^{\frac{1}{2}\Theta}=e^{A}
+\end{align*}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+The direction of the physical rotation is interpreted as a rotation of the underlying 
+\emph on
+coordinate system
+\emph default
+ and is known as the 
+\begin_inset Quotes eld
+\end_inset
+
+passive convention
+\begin_inset Quotes erd
+\end_inset
+
+
+\begin_inset Foot
+status open
+
+\begin_layout Plain Layout
+As opposed to the equally often encountered 
+\begin_inset Quotes eld
+\end_inset
+
+active convention
+\begin_inset Quotes erd
+\end_inset
+
+ which is interpreted as the vector undergoing rotation within a fixed coordinate frame,
+ with the rotation formula expressed as,
+ 
+\begin_inset Formula $v^{\prime\prime}=R^{\dag}vR$
+\end_inset
+
+.
+\end_layout
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+For example,
+ if 
+\begin_inset Formula $e_{1}$
+\end_inset
+
+ and 
+\begin_inset Formula $e_{2}$
+\end_inset
+
+ are unit vectors interpreted as coordinate systems' 
+\begin_inset Quotes eld
+\end_inset
+
+x-
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+y-
+\begin_inset Quotes erd
+\end_inset
+
+ axes,
+ then a physical rotation,
+ 
+\begin_inset Formula $\Theta=\frac{\pi}{2}e_{1}e_{2}=\frac{\pi}{2}e_{12}$
+\end_inset
+
+ (spinor rotation,
+ 
+\begin_inset Formula $A=\frac{\pi}{4}e_{12}$
+\end_inset
+
+),
+ is associated with the coordinate system turning in a counter clockwise direction (coordinate system 
+\begin_inset Quotes eld
+\end_inset
+
+x
+\begin_inset Quotes erd
+\end_inset
+
+ axis rotates towards the direction of the frame's 
+\begin_inset Quotes eld
+\end_inset
+
+y
+\begin_inset Quotes erd
+\end_inset
+
+ axis before rotation),
+ such that
+\begin_inset Formula 
+\[
+Re_{1}R^{\dag}=e^{\frac{\pi}{4}e_{12}}e_{1}e^{-\frac{\pi}{4}e_{12}}=e^{\frac{\pi}{4}e_{12}}e^{\frac{\pi}{4}e_{12}}e_{1}=e^{\frac{\pi}{2}e_{12}}e_{1}
+\]
+
+\end_inset
+
+(The second step is associated with 
+\begin_inset Formula $e_{1}$
+\end_inset
+
+ being in the plane of rotation such that it 
+\begin_inset Quotes eld
+\end_inset
+
+reverse commutes
+\begin_inset Quotes erd
+\end_inset
+
+ with the spinor).
+ Finally,
+ employing Euler's formula to expand the exponential,
+ 
+\begin_inset Formula 
+\[
+e^{\frac{\pi}{2}e_{12}}e_{1}=\left(\cancelto{0}{\cos\frac{\pi}{2}}+e_{12}\cancelto{1}{\sin\frac{\pi}{2}}\right)e_{1}=e_{1}e_{2}e_{1}=-e_{2}
+\]
+
+\end_inset
+
+I.e.
+ as the coordinate frame rotates counter clockwise in 
+\begin_inset Quotes eld
+\end_inset
+
+moving
+\begin_inset Quotes erd
+\end_inset
+
+ from the domain frame into the range frame,
+ the vector appears to move clockwise.
+\end_layout
+
+\end_body
+\end_document

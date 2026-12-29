@@ -1,7 +1,7 @@
 //
 // MIT License
 //
-// Copyright (c) 2024 Stellacore Corporation
+// Copyright (c) 2026 Stellacore Corporation
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -23,8 +23,8 @@
 //
 
 
-#ifndef Rigibra_NS_CN_INCL_
-#define Rigibra_NS_CN_INCL_
+#pragma once
+
 
 /*! \file
 \brief Contains TODO
@@ -48,4 +48,3 @@ namespace NS
 } // [rigibra]
 
 
-#endif // Rigibra_NS_CN_INCL_

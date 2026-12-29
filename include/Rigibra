@@ -22,8 +22,8 @@
 // SOFTWARE.
 //
 
-#ifndef Rigibra__INCL_
-#define Rigibra__INCL_
+#pragma once
+
 
 /*! \file
  * \brief Top level include file for Rigibra project.
@@ -32,6 +32,4 @@
 
 #include "Rigibra.hpp"
 
-
-#endif // Rigibra__INCL_
 

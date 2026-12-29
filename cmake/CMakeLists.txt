@@ -38,13 +38,13 @@ message("### CMAKE_SOURCE_DIR: " ${CMAKE_SOURCE_DIR})
 
 configure_package_config_file(
 	${CMAKE_SOURCE_DIR}/cmake/xConfig.cmake.in
-	${CMAKE_CURRENT_BINARY_DIR}/${aProjName}Config.cmake
+	${CMAKE_CURRENT_BINARY_DIR}/${theProjName}Config.cmake
 	INSTALL_DESTINATION
-		${CMAKE_INSTALL_LIBDIR}/cmake/${aProjName}
+		${CMAKE_INSTALL_LIBDIR}/cmake/${theProjName}
 	)
 
 write_basic_package_version_file(
-	${CMAKE_CURRENT_BINARY_DIR}/${aProjName}ConfigVersion.cmake
+	${CMAKE_CURRENT_BINARY_DIR}/${theProjName}ConfigVersion.cmake
 	VERSION ${PROJECT_VERSION}
 	COMPATIBILITY SameMajorVersion
 )
@@ -52,10 +52,10 @@ write_basic_package_version_file(
 # install the generated configuration files
 install(
 	FILES
-		${CMAKE_CURRENT_BINARY_DIR}/${aProjName}Config.cmake
-		${CMAKE_CURRENT_BINARY_DIR}/${aProjName}ConfigVersion.cmake
+		${CMAKE_CURRENT_BINARY_DIR}/${theProjName}Config.cmake
+		${CMAKE_CURRENT_BINARY_DIR}/${theProjName}ConfigVersion.cmake
 	DESTINATION
-		${CMAKE_INSTALL_LIBDIR}/cmake/${aProjName}
+		${CMAKE_INSTALL_LIBDIR}/cmake/${theProjName}
 )
 
 ##
@@ -64,10 +64,10 @@ install(
 
 # create export set for all targets (e.g. public headers and library)
 install(
-	EXPORT ${EXPORT_TARGETS_NAME}  # e.g. ${aProj}Targets
-	FILE ${EXPORT_FILENAME}        # e.g. ${aProj}Targets.cmake
-	NAMESPACE ${aProjName}::       # e.g. ${aProj}::${aProj}
+	EXPORT ${EXPORT_TARGETS_NAME}  # e.g. ${theProj}Targets
+	FILE ${EXPORT_FILENAME}        # e.g. ${theProj}Targets.cmake
+	NAMESPACE ${theProjName}::       # e.g. ${theProj}::${theProj}
 	DESTINATION
-		${CMAKE_INSTALL_LIBDIR}/cmake/${aProjName}
+		${CMAKE_INSTALL_LIBDIR}/cmake/${theProjName}
 	)
 
