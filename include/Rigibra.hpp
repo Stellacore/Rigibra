@@ -32,8 +32,10 @@
  */
 
 
-#include <func.hpp>
-#include <type.hpp>
+#include "align.hpp"
+#include "alignType.hpp"
+#include "func.hpp"
+#include "type.hpp"
 
 #include <string>
 
