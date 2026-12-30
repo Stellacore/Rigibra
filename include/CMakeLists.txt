@@ -31,28 +31,27 @@
 add_library(${theProjHdrName} INTERFACE)
 
 target_sources(${theProjHdrName}
-
 	PUBLIC
-
 		FILE_SET allHeaders
-		TYPE HEADERS
-		BASE_DIRS
-			$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-			$<INSTALL_INTERFACE:${CMAKE_INSTALL_INSTALLDIR}/${PROJECT_NAME}>
-		FILES
-			# headers that form package public interface
-			Rigibra
-			Rigibra.hpp
-			align.hpp
-			alignType.hpp
-			func.hpp
-			type.hpp
+			TYPE HEADERS
+			BASE_DIRS
+				$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+				$<INSTALL_INTERFACE:${CMAKE_INSTALL_INSTALLDIR}/${PROJECT_NAME}>
+			FILES
+
+				# headers that form package public interface
+				Rigibra
+				Rigibra.hpp
+				align.hpp
+				alignType.hpp
+				func.hpp
+				type.hpp
 
 	)
 
 install(
 	TARGETS ${theProjHdrName}
-	EXPORT ExportTargetsName
+	EXPORT ${PROJECT_NAME}Targets
 	FILE_SET allHeaders
 	DESTINATION
 		${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}

@@ -70,7 +70,7 @@ target_link_libraries(
 install(
 	TARGETS
 		${theProjLibName}
-	EXPORT ExportTargetsName
+	EXPORT ${PROJECT_NAME}Targets
 	DESTINATION
 		${CMAKE_INSTALL_LIBDIR}
 	)

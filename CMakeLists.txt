@@ -30,7 +30,8 @@
 cmake_minimum_required(VERSION 3.30)
 
 set(theProjName "Rigibra")
-set(theProjVersion "0.2.0")
+set(theProjVersion "0.2.1")
+set(theVersionCompatibility "SameMinorVersion")
 set(theProjLibName Rigibra)
 set(theProjHdrName RigibraHeaders)
 set(theProjTitle "Rigibra - RIGId body algeBRA package")
@@ -136,7 +137,6 @@ add_subdirectory(src) # project source code
 # ===
 
 option(BUILD_TESTING "Enable project unit testing" ON)
-option(BUILD_VNV "Enable independent project verify and validate" ON)
 
 # unit test capabilities
 if (BUILD_TESTING)
@@ -155,44 +155,13 @@ endif()
 # === Create cmake files that can be used to import into another project
 # ===
 
-install(
-	EXPORT ExportTargetsName
-	DESTINATION
-		${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
-	NAMESPACE
-		${PROJECT_NAME}::
-	)
-
-# independent project verification and validation
-if (BUILD_VNV)
-#	add_subdirectory(vnv) # use-case verifcation and validation tests
-endif()
+include(./cmake/createPackageConfigFiles.cmake)
+createPackageConfigFiles(${theVersionCompatibility})
 
 
 # ===
 # === Packaging
 # ===
-
-# CMake configuration file packaging
-## add_subdirectory(cmake) # generate .cmake files for downstream use
-
-##
-## -- CMake configuration utilities
-##
-
-message("####==== ${PROJECT_NAME}_VERSION: ${${PROJECT_NAME}_VERSION}")
-set_property(
-	TARGET ${PROJECT_NAME}
-	PROPERTY VERSION ${${PROJECT_NAME}_VERSION}
-	)
-set_property(
-	TARGET ${PROJECT_NAME}
-	PROPERTY VERSION INTERFACE_${PROJECT_NAME}_MAJOR_VERSION 1
-	)
-set_property(
-	TARGET ${PROJECT_NAME}
-	APPEND PROPERTY COMPATIBLE_INTERFACE_STRING ${PROJECT_NAME}_MAJOR_VERSION
-	)
 
 ##
 ## -- Distribution packages
@@ -235,6 +204,13 @@ set(CPACK_GENERATOR "DEB")
 		)
 	set(CPACK_DEBIAN_PACKAGE_DEPENDS ${APT_PACKAGE_DEPLIST})
 
+# Must be included after the package variables are set
+include(CPack)
+
+#
+# Summarize installation variable settings
+#
+
 message("###")
 message("### CMAKE_INSTALL_LIBDIR: " ${CMAKE_INSTALL_LIBDIR})
 message("### CMAKE_INSTALL_BINDIR: " ${CMAKE_INSTALL_BINDIR})
@@ -248,9 +224,5 @@ message("### CMAKE_INSTALL_FULL_DOCDIR: " ${CMAKE_INSTALL_FULL_DOCDIR})
 message("###")
 message("### DEB_PACKAGE_ROOT: " ${DEB_PACKAGE_ROOT})
 message("###")
-
-
-# Must be included after the package variables are set
-include(CPack)
 
 
